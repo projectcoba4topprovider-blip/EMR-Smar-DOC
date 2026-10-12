@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EMR TOP - ระบบจัดการเอกสารทางการแพทย์สำหรับแพทย์</title>
+  <meta name="description" content="ระบบการจัดการและดูเอกสารของผู้ป่วยสำหรับแพทย์ EMR TOP เวชระเบียนอิเล็กทรอนิกส์">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css?v=2.0">
+</head>
+<body>
+  <div id="app-container" class="app-container">
+    <!-- Modern Responsive App Navigation Header -->
+    <header class="app-top-nav">
+      <div class="nav-left">
+        <div class="app-brand-logo">
+          <div class="brand-icon-sq"><i class="fa-solid fa-notes-medical"></i></div>
+          <div class="brand-text-wrap">
+            <span class="brand-name">EMR TOP</span>
+            <span class="brand-sub">ระบบจัดการเอกสารทางการแพทย์</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <div class="header-badge online-pill">
+          <span class="pulse-dot"></span> ออนไลน์
+        </div>
+        <div class="header-doctor-profile">
+          <div class="doctor-avatar-circle">
+            <i class="fa-solid fa-user-doctor"></i>
+          </div>
+          <div class="doctor-text-info">
+            <span class="doc-name">นพ. ธนกฤต วิโรจน์กุล</span>
+            <span class="doc-role">ว.45892 • ศัลยศาสตร์</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN APP VIEWS CONTAINER -->
+    <main class="main-content" id="main-content">
+      
+      <!-- ================= VIEW 1: PATIENTS LIST (MAIN DASHBOARD) ================= -->
+      <section id="view-patients" class="app-view active">
+        <!-- Dashboard Top Header Bar -->
+        <div class="top-brand-bar">
+          <div class="brand-left">
+            <span class="blue-indicator-bar"></span>
+            <h1 class="brand-title">หน้าหลัก</h1>
+          </div>
+          <div class="brand-right">
+            <div class="department-badge">แผนก: OPD</div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="search-filter-card">
+          <div class="search-input-wrap">
+            <input type="text" id="patient-search-input" placeholder="ค้นหาชื่อเอกสาร หรือ ชื่อผู้ป่วย / HN..." autocomplete="off">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          </div>
+          
+          <div class="filter-controls-row">
+            <div class="filter-item date-filter-item">
+              <label for="filter-date-1">วันที่</label>
+              <div class="input-with-icon">
+                <input type="text" id="filter-date-1" value="09/10/2569" placeholder="วว/ดด/ปปปป">
+                <i class="fa-regular fa-calendar date-icon"></i>
+              </div>
+            </div>
+
+            <div class="filter-item location-filter-item">
+              <label for="filter-location-1">สถานที่ของเอกสาร</label>
+              <div class="select-with-icon">
+                <select id="filter-location-1">
+                  <option value="all">ทั้งหมด</option>
+                  <option value="opd">แผนกผู้ป่วยนอก (OPD)</option>
+                  <option value="ipd">หอผู้ป่วยศัลยกรรมทั่วไป (IPD)</option>
+                  <option value="er">แผนกอุบัติเหตุฉุกเฉิน (ER)</option>
+                  <option value="med">หอผู้ป่วยอายุรกรรม</option>
+                  <option value="ped">หอผู้ป่วยกุมารเวชกรรม</option>
+                  <option value="obg">หอผู้ป่วยสูติ-นรีเวชกรรม</option>
+                </select>
+                <i class="fa-solid fa-chevron-down select-chevron"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="quick-stats-strip">
+          <div class="stat-pill"><i class="fa-solid fa-user-group text-primary"></i> ผู้ป่วยทั้งหมด <span id="stat-total-patients">10</span> ราย</div>
+          <div class="stat-pill"><i class="fa-solid fa-file-lines text-teal"></i> เอกสารเวชระเบียน <span id="stat-total-docs">48</span> ฉบับ</div>
+          <div class="stat-pill alert-pill"><i class="fa-solid fa-triangle-exclamation text-amber"></i> เฝ้าระวัง O2sat <span id="stat-o2-alert">3</span> ราย</div>
+        </div>
+
+        <!-- Patients Grid Cards Container -->
+        <div class="patients-grid" id="patients-grid">
+          <!-- Dynamically Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- ================= VIEW 2: PATIENT DOCUMENTS HUB ================= -->
+      <section id="view-patient-docs" class="app-view">
+        <!-- Patient Summary Top Banner (Matching Screenshot 2) -->
+        <div class="patient-header-banner" id="current-patient-banner">
+          <div class="patient-banner-top">
+            <div class="patient-banner-avatar-wrap">
+              <img src="images/avatar-female.jpg" alt="Patient Avatar" id="banner-patient-img" class="patient-banner-avatar">
+              <span class="patient-banner-gender-tag female" id="banner-gender-tag">♀</span>
+            </div>
+            <div class="patient-banner-info">
+              <div class="banner-name-row">
+                <h2 class="banner-patient-name" id="banner-patient-name">น.ส. สมชาย คงกระพันธิ์</h2>
+              </div>
+              <div class="banner-sub-row">
+                <span>อายุ: <strong id="banner-patient-age">28 ปี</strong></span>
+                <span class="dot-sep">•</span>
+                <span>HN: <strong id="banner-patient-hn">1223456/69</strong></span>
+              </div>
+              <div class="banner-ward-row">
+                <i class="fa-solid fa-bed text-teal"></i>
+                <span id="banner-patient-ward">หอศัลยกรรมทั่วไป (เตียง 08-B)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vital Signs Dynamic Metric Cards -->
+          <div class="vitals-metric-grid" id="banner-vitals-grid">
+            <div class="vital-card vital-bt">
+              <div class="vital-card-header">
+                <span class="vital-label">อุณหภูมิ (BT)</span>
+                <i class="fa-solid fa-temperature-half vital-icon text-amber"></i>
+              </div>
+              <div class="vital-value" id="val-bt">37.00 <span class="vital-unit">°C</span></div>
+              <div class="vital-badge badge-normal">ปกติ</div>
+            </div>
+
+            <div class="vital-card vital-bp">
+              <div class="vital-card-header">
+                <span class="vital-label">ความดัน (BP)</span>
+                <i class="fa-solid fa-heart-pulse vital-icon text-rose"></i>
+              </div>
+              <div class="vital-value" id="val-bp">119/79</div>
+              <div class="vital-sub-unit">mmHg</div>
+            </div>
+
+            <div class="vital-card vital-pr">
+              <div class="vital-card-header">
+                <span class="vital-label">ชีพจร (PR)</span>
+                <i class="fa-regular fa-heart vital-icon text-danger"></i>
+              </div>
+              <div class="vital-value" id="val-pr">70 <span class="vital-unit">bpm</span></div>
+              <div class="vital-sub-text">70 ครั้ง/นาที</div>
+            </div>
+
+            <div class="vital-card vital-rr">
+              <div class="vital-card-header">
+                <span class="vital-label">หายใจ (RR)</span>
+                <i class="fa-solid fa-lungs vital-icon text-sky"></i>
+              </div>
+              <div class="vital-value" id="val-rr">20 <span class="vital-unit">/min</span></div>
+              <div class="vital-badge badge-normal">ปกติ</div>
+            </div>
+
+            <div class="vital-card vital-o2 alert-border">
+              <div class="vital-card-header">
+                <span class="vital-label">ออกซิเจน (O2sat)</span>
+                <i class="fa-solid fa-droplet vital-icon text-cyan"></i>
+              </div>
+              <div class="vital-value text-amber" id="val-o2">90.0%</div>
+              <div class="vital-badge badge-warning">เฝ้าระวัง</div>
+            </div>
+
+            <div class="vital-card vital-bmi">
+              <div class="vital-card-header">
+                <span class="vital-label">ดัชนีมวลกาย</span>
+                <i class="fa-solid fa-weight-scale vital-icon text-purple"></i>
+              </div>
+              <div class="vital-value" id="val-bmi">22.00</div>
+              <div class="vital-sub-calc" id="val-bmi-detail">ส:157cm น:64kg</div>
+            </div>
+          </div>
+
+          <!-- Bottom details strip -->
+          <div class="patient-banner-footer">
+            <div class="body-metrics">
+              <span>ส่วนสูง: <strong id="val-height">157 ซม.</strong></span>
+              <span>น้ำหนัก: <strong id="val-weight">64 กก.</strong></span>
+              <span>รอบเอว: <strong id="val-waist">87.0 ซม.</strong></span>
+            </div>
+            <div class="timestamp-logged">
+              <i class="fa-regular fa-clock"></i> บันทึกเมื่อ: <span id="val-record-time">09/10/2569 08:30 น.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Sub Filter Card (Matching Screenshot 2) -->
+        <div class="search-filter-card doc-search-filter-card">
+          <div class="search-input-wrap">
+            <input type="text" id="doc-search-input" placeholder="ค้นหาชื่อเอกสาร..." autocomplete="off">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          </div>
+
+          <!-- Navigation & Date/Category Filter Row -->
+          <div class="doc-sub-filter-row">
+            <button class="back-pill-btn" id="btn-back-to-patients">
+              <i class="fa-solid fa-arrow-left"></i> กลับ
+            </button>
+            
+            <div class="doc-filter-inputs">
+              <div class="input-with-icon doc-date-box">
+                <label>วันที่:</label>
+                <input type="text" id="doc-filter-date" value="10/10/2569" placeholder="วว/ดด/ปปปป">
+                <i class="fa-regular fa-calendar date-icon"></i>
+              </div>
+
+              <div class="select-with-icon doc-type-box">
+                <label>ประเภทเอกสาร:</label>
+                <select id="doc-type-filter">
+                  <option value="all">ทั้งหมด</option>
+                  <option value="medical_certificate">ใบรับรองแพทย์</option>
+                  <option value="progress_note">บันทึกการรักษา (Progress Note)</option>
+                  <option value="doctor_order">ใบสั่งยา / คำสั่งแพทย์</option>
+                  <option value="lab_report">ผลตรวจ Lab / เอกสารแล็บ</option>
+                  <option value="consent">ใบยินยอมรับการรักษา</option>
+                  <option value="billing_sheet">ใบสรุปค่ารักษาพยาบาล</option>
+                </select>
+                <i class="fa-solid fa-chevron-down select-chevron"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Document List Action Header -->
+        <div class="doc-list-action-header">
+          <div class="doc-header-title-left">
+            <h3 class="doc-section-heading">รายการเอกสารทั้งหมด</h3>
+            <span class="doc-count-badge" id="doc-count-badge">12 เอกสาร</span>
+          </div>
+          <div class="doc-header-actions-right">
+            <button class="sort-docs-btn" id="btn-sort-docs">
+              <i class="fa-solid fa-bars-staggered"></i> จัดเรียงตามวันที่
+            </button>
+            <button class="create-new-doc-btn" id="btn-open-create-modal">
+              <i class="fa-solid fa-plus"></i> สร้างเอกสารใหม่
+            </button>
+          </div>
+        </div>
+
+        <!-- Document Cards Grid (Image 2) -->
+        <div class="documents-grid" id="documents-grid">
+          <!-- Dynamically Loaded by JS -->
+        </div>
+      </section>
+
+      <!-- ================= VIEW 3: DOCUMENT VIEWER & EDITOR (MATCHING USER SCREENSHOTS) ================= -->
+      <section id="view-doc-editor" class="app-view">
+        
+        <!-- State 1: Read-only Preview Controls (Exact Match of User's Latest Screenshot) -->
+        <div class="doc-viewer-preview-controls" id="viewer-preview-controls">
+          <div class="editor-header-nav">
+            <div class="editor-title-box">
+              <h2 class="doc-editor-title" id="preview-doc-title">ใบรับรองแพทย์</h2>
+            </div>
+            <div class="editor-header-btn-group">
+              <button class="btn-preview-edit" id="btn-switch-to-edit" title="แก้ไขเอกสาร">
+                <i class="fa-regular fa-pen-to-square"></i> แก้ไข
+              </button>
+            </div>
+          </div>
+
+          <div class="viewer-preview-subnav">
+            <button class="back-pill-btn" id="btn-preview-back" title="กลับไปยังหน้ารวมเอกสาร">
+              <i class="fa-solid fa-arrow-left"></i> กลับ
+            </button>
+
+            <div class="viewer-right-pills">
+              <div class="page-nav-pill">
+                <span>จำนวน</span>
+                <button class="page-arrow-btn" id="btn-preview-prev" title="หน้าก่อนหน้า">‹</button>
+                <span class="page-nums"><strong id="preview-page-num">1</strong> / <span id="preview-total-pages">2</span></span>
+                <button class="page-arrow-btn" id="btn-preview-next" title="หน้าถัดไป">›</button>
+              </div>
+
+              <div class="zoom-pill-box">
+                <button class="zoom-step-btn" id="btn-preview-zoom-out" title="ย่อ">−</button>
+                <span class="zoom-text" id="preview-zoom-text">100%</span>
+                <button class="zoom-step-btn" id="btn-preview-zoom-in" title="ขยาย">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- State 2: Interactive Annotation Edit Controls (Matching Previous Edit Screen) -->
+        <div class="doc-viewer-edit-controls" id="viewer-edit-controls" style="display: none;">
+          <!-- Editor Header: Title & Cancel/Save Buttons -->
+          <div class="editor-header-nav">
+            <div class="editor-title-box">
+              <h2 class="doc-editor-title" id="editor-doc-title">ใบรับรองแพทย์</h2>
+            </div>
+            <div class="editor-header-btn-group">
+              <button class="btn-editor-cancel" id="btn-cancel-doc-edit" title="ยกเลิกการแก้ไข">
+                <i class="fa-solid fa-xmark"></i> ยกเลิก
+              </button>
+              <button class="btn-editor-save" id="btn-save-doc" title="บันทึกเอกสาร">
+                <i class="fa-solid fa-check"></i> บันทึก
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Annotation Toolbar Row 1 -->
+          <div class="editor-toolbar-bar">
+            <div class="toolbar-left">
+              <button class="tool-btn icon-tool" id="btn-undo" title="เลิกทำ (Undo)">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+              <button class="tool-btn icon-tool" id="btn-redo" title="ทำซ้ำ (Redo)">
+                <i class="fa-solid fa-rotate-right"></i>
+              </button>
+              <div class="toolbar-divider"></div>
+            </div>
+
+            <!-- Main Annotation Tools -->
+            <div class="toolbar-center">
+              <button class="tool-pill-btn active" id="tool-pen" data-tool="pen">
+                <i class="fa-solid fa-pen-nib"></i> ปากกา / ลายเซ็น
+              </button>
+              <button class="tool-pill-btn" id="tool-eraser" data-tool="eraser">
+                <i class="fa-solid fa-eraser"></i> ยางลบ
+              </button>
+              <button class="tool-pill-btn" id="tool-text" data-tool="text">
+                <span class="btn-a-icon">A</span> เพิ่มตัวอักษร
+              </button>
+              <button class="tool-pill-btn" id="tool-image" data-tool="image">
+                <i class="fa-regular fa-image"></i> เพิ่มรูปภาพ
+              </button>
+            </div>
+
+            <!-- Right: Zoom & Page Controls -->
+            <div class="toolbar-right">
+              <div class="zoom-pill-box">
+                <button class="zoom-step-btn" id="btn-zoom-out" title="ย่อ">−</button>
+                <span class="zoom-text" id="zoom-level-text">100%</span>
+                <button class="zoom-step-btn" id="btn-zoom-in" title="ขยาย">+</button>
+              </div>
+
+              <div class="page-nav-pill">
+                <span>จำนวน</span>
+                <button class="page-arrow-btn" id="btn-next-page-edit" title="หน้าก่อนหน้า">‹</button>
+                <span class="page-nums"><strong id="current-page-num">1</strong> / <span id="total-page-num">2</span></span>
+                <button class="page-arrow-btn" id="btn-prev-page-edit" title="หน้าถัดไป">›</button>
+              </div>
+            </div>
+          </div>
+
+        <!-- Dynamic Tool Properties Sub-bars Row 2 (Screenshots 1, 2, 3) -->
+        
+        <!-- Sub-bar 1: Pen (Default) -->
+        <div class="tool-properties-bar active-sub-bar" id="subbar-pen">
+          <div class="prop-group">
+            <i class="fa-solid fa-pen-nib prop-icon text-teal"></i>
+            <span class="prop-label">ขนาดหัวปากกา:</span>
+            <input type="range" id="pen-size-slider" min="1" max="15" value="2" class="green-slider">
+            <span id="pen-size-val" class="prop-val-badge">2px</span>
+          </div>
+          <div class="prop-group">
+            <i class="fa-solid fa-palette prop-icon"></i>
+            <span class="prop-label">สี:</span>
+            <div class="color-swatches">
+              <button class="swatch active" style="background-color: #0044cc;" data-color="#0044cc" title="น้ำเงินแพทย์"></button>
+              <button class="swatch" style="background-color: #0f172a;" data-color="#0f172a" title="ดำ"></button>
+              <button class="swatch" style="background-color: #dc2626;" data-color="#dc2626" title="แดงด่วน"></button>
+              <button class="swatch" style="background-color: #f59e0b;" data-color="#f59e0b" title="เหลือง"></button>
+              <button class="swatch" style="background-color: #059669;" data-color="#059669" title="เขียว"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-bar 2: Eraser (Screenshot 1) -->
+        <div class="tool-properties-bar" id="subbar-eraser">
+          <div class="prop-group">
+            <i class="fa-solid fa-eraser prop-icon"></i>
+            <span class="prop-label">ขนาดยางลบ:</span>
+            <div class="size-pill-group">
+              <button class="size-pill-btn active" data-size="small">เล็ก</button>
+              <button class="size-pill-btn" data-size="medium">กลาง</button>
+              <button class="size-pill-btn" data-size="large">ใหญ่</button>
+            </div>
+          </div>
+          <div class="prop-group">
+            <i class="fa-solid fa-chess-board prop-icon"></i>
+            <span class="prop-label">ความทึบแสง:</span>
+            <input type="range" id="eraser-opacity-slider" min="20" max="100" value="100" class="green-slider">
+          </div>
+        </div>
+
+        <!-- Sub-bar 3: Text (Screenshot 2) -->
+        <div class="tool-properties-bar" id="subbar-text">
+          <div class="prop-group">
+            <span class="prop-text-icon">T</span>
+            <span class="prop-label">ฟอนต์:</span>
+            <div class="select-with-chevron text-font-select-wrap">
+              <select id="text-font-select">
+                <option value="Sarabun">Sarabun</option>
+                <option value="Prompt">Prompt</option>
+                <option value="Inter">Inter</option>
+              </select>
+              <i class="fa-solid fa-chevron-down"></i>
+            </div>
+          </div>
+
+          <div class="prop-group">
+            <span class="prop-text-icon">T</span>
+            <span class="prop-label">ขนาด:</span>
+            <div class="number-stepper-box">
+              <button class="step-btn" id="btn-font-dec"><i class="fa-solid fa-minus"></i></button>
+              <span class="step-val" id="text-font-size-val">16 PX</span>
+              <button class="step-btn" id="btn-font-inc"><i class="fa-solid fa-plus"></i></button>
+            </div>
+          </div>
+
+          <div class="prop-group">
+            <i class="fa-solid fa-palette prop-icon"></i>
+            <span class="prop-label">สี:</span>
+            <div class="color-swatches" id="text-color-swatches">
+              <button class="swatch active" style="background-color: #0f172a;" data-color="#0f172a" title="ดำ"></button>
+              <button class="swatch" style="background-color: #0044cc;" data-color="#0044cc" title="น้ำเงิน"></button>
+              <button class="swatch" style="background-color: #dc2626;" data-color="#dc2626" title="แดง"></button>
+              <button class="swatch" style="background-color: #f59e0b;" data-color="#f59e0b" title="เหลือง"></button>
+              <button class="btn-add-swatch" id="btn-add-custom-color" title="เพิ่มสี"><i class="fa-solid fa-plus"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-bar 4: Image (Screenshot 3) -->
+        <div class="tool-properties-bar" id="subbar-image">
+          <button class="btn-upload-green" id="btn-trigger-upload">
+            <i class="fa-regular fa-image"></i> อัปโหลดรูปภาพ
+          </button>
+          
+          <div class="recent-images-group">
+            <span class="recent-imgs-label">รูปล่าสุด</span>
+            <div class="recent-thumbs-row" id="recent-thumbs-row">
+              <!-- Clickable recent thumbnails -->
+              <img src="images/avatar-female.jpg" class="recent-thumb-item" title="คลิกเพื่อแทรกลงเอกสาร" alt="Recent 1">
+              <img src="images/avatar-male.jpg" class="recent-thumb-item" title="คลิกเพื่อแทรกลงเอกสาร" alt="Recent 2">
+              <img src="images/doc-paper.jpg" class="recent-thumb-item" title="คลิกเพื่อแทรกลงเอกสาร" alt="Recent 3">
+            </div>
+          </div>
+        </div>
+
+        <!-- Document Viewer Stage / Canvas Area (Matching Form Layout in Screenshot 3) -->
+        <div class="document-stage-wrapper" id="doc-stage-wrapper">
+          <div class="document-pages-container" id="doc-pages-container">
+            <!-- Page 1 (Main Medical / Order / Billing Form as in Screenshot 3) -->
+            <div class="medical-sheet-page" id="sheet-page-1">
+              <!-- Background Form Grid Layout matching Screenshot 3 -->
+              <div class="form-sheet-content" id="form-sheet-1">
+                
+                <!-- Purchase Order Header Badge (Matching User Screenshot) -->
+                <div class="sheet-po-header-wrapper">
+                  <div class="sheet-po-badge-card">
+                    <div class="po-badge-title-box">
+                      <div class="po-badge-en" id="sheet-badge-en">Purchase Order</div>
+                      <div class="po-badge-th" id="sheet-badge-th">ใบสั่งซื้อ</div>
+                    </div>
+                    <div class="po-badge-orig-box">
+                      <div class="po-orig-th" id="sheet-badge-orig">ต้นฉบับ / Original</div>
+                      <div class="po-orig-blank"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Medical Form Header Table -->
+                <div class="sheet-section-box supplier-info-box">
+                  <div class="info-cell cell-left">
+                    <div class="field-row">
+                      <span class="field-label-th">ผู้ขาย / หน่วยงาน</span>
+                      <span class="field-label-en">Supplier / Medical Dept</span>
+                      <span class="field-val-text" id="sheet-supplier-val" contenteditable="true">โรงพยาบาลศูนย์การแพทย์เฉพาะทาง EMR TOP (OPD/IPD)</span>
+                    </div>
+                    <div class="field-row">
+                      <span class="field-label-th">เลขที่ผู้เสียภาษี / เลขสถานพยาบาล</span>
+                      <span class="field-label-en">Tax ID / Hosp ID</span>
+                      <span class="field-val-text" id="sheet-tax-val" contenteditable="true">0-1055-69012-34-5 (รหัสหน่วยบริการ: 14820)</span>
+                    </div>
+                    <div class="field-row">
+                      <span class="field-label-th">ที่อยู่ / สถานที่ออกเอกสาร</span>
+                      <span class="field-label-en">Address</span>
+                      <span class="field-val-text" id="sheet-address-val" contenteditable="true">99/1 ถ.สุขุมวิท แขวงคลองเตย เขตคลองเตย กรุงเทพฯ 10110 โทร 02-999-9999</span>
+                    </div>
+                  </div>
+
+                  <div class="info-cell cell-middle">
+                    <div class="meta-row">
+                      <div class="meta-title">
+                        <div>วันที่ :</div>
+                        <div class="en-sub">Issue Date</div>
+                      </div>
+                      <div class="meta-value" id="sheet-date-val" contenteditable="true">09/10/2569</div>
+                    </div>
+                    <div class="meta-row">
+                      <div class="meta-title">
+                        <div>การชำระเงิน :</div>
+                        <div class="en-sub">Credit Term / สิทธิ</div>
+                      </div>
+                      <div class="meta-value" id="sheet-payment-val" contenteditable="true">สิทธิประกันสุขภาพถ้วนหน้า / จ่ายตรง</div>
+                    </div>
+                    <div class="meta-row">
+                      <div class="meta-title">
+                        <div>ผู้ติดต่อ / ญาติ :</div>
+                        <div class="en-sub">Contact Name</div>
+                      </div>
+                      <div class="meta-value" id="sheet-contact-val" contenteditable="true">นายสมศักดิ์ คงกระพันธิ์ (บิดา) 081-234-5678</div>
+                    </div>
+                    <div class="meta-row">
+                      <div class="meta-title">
+                        <div>ชื่อโปรเจกต์ / การรักษา :</div>
+                        <div class="en-sub">Project Name / Diagnosis</div>
+                      </div>
+                      <div class="meta-value" id="sheet-project-val" contenteditable="true">การผ่าตัดส่องกล้องถุงน้ำดี (Laparoscopic Cholecystectomy)</div>
+                    </div>
+                  </div>
+
+                  <div class="info-cell cell-right">
+                    <div class="meta-title">
+                      <div>ผู้จัดทำ / แพทย์เจ้าของไข้ :</div>
+                      <div class="en-sub">Prepared By / Attending MD</div>
+                    </div>
+                    <div class="meta-value doctor-prepared-box" id="sheet-doctor-val" contenteditable="true">
+                      นพ. ธนกฤต วิโรจน์กุล (ว.45892)<br>
+                      แพทย์เฉพาะทางศัลยศาสตร์ทั่วไป
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Main Items Table (Matching Table in Image 3) -->
+                <div class="sheet-table-box">
+                  <table class="clinical-sheet-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 7%;">เลขที่<div class="en-sub">No.</div></th>
+                        <th style="width: 48%;">รายการ<div class="en-sub">Description</div></th>
+                        <th style="width: 9%;">จำนวน<div class="en-sub">Quantity</div></th>
+                        <th style="width: 12%;">ราคา/หน่วย<div class="en-sub">Unit Price</div></th>
+                        <th style="width: 10%;">ส่วนลด<div class="en-sub">Discount</div></th>
+                        <th style="width: 14%;">จำนวนเงิน (THB)<div class="en-sub">Amount</div></th>
+                      </tr>
+                    </thead>
+                    <tbody id="sheet-items-body">
+                      <tr>
+                        <td class="text-center">1</td>
+                        <td contenteditable="true">ค่าตรวจวินิจฉัยและให้คำปรึกษาทางศัลยกรรม (Specialist Consultation)</td>
+                        <td class="text-center" contenteditable="true">1</td>
+                        <td class="text-right" contenteditable="true">1,200.00</td>
+                        <td class="text-right" contenteditable="true">0.00</td>
+                        <td class="text-right font-semibold" contenteditable="true">1,200.00</td>
+                      </tr>
+                      <tr>
+                        <td class="text-center">2</td>
+                        <td contenteditable="true">การผ่าตัดส่องกล้องทางเดินอาหารและถุงน้ำดี (Laparoscopic Surgery)</td>
+                        <td class="text-center" contenteditable="true">1</td>
+                        <td class="text-right" contenteditable="true">45,000.00</td>
+                        <td class="text-right" contenteditable="true">5,000.00</td>
+                        <td class="text-right font-semibold" contenteditable="true">40,000.00</td>
+                      </tr>
+                      <tr>
+                        <td class="text-center">3</td>
+                        <td contenteditable="true">ค่ายาและเวชภัณฑ์ทางการแพทย์ (Antibiotics & Analgesics IV)</td>
+                        <td class="text-center" contenteditable="true">1</td>
+                        <td class="text-right" contenteditable="true">3,850.00</td>
+                        <td class="text-right" contenteditable="true">0.00</td>
+                        <td class="text-right font-semibold" contenteditable="true">3,850.00</td>
+                      </tr>
+                      <tr>
+                        <td class="text-center">4</td>
+                        <td contenteditable="true">ค่าตรวจทางห้องปฏิบัติการ CBC, LFT, Electrolytes, Coagulogram</td>
+                        <td class="text-center" contenteditable="true">1</td>
+                        <td class="text-right" contenteditable="true">2,400.00</td>
+                        <td class="text-right" contenteditable="true">0.00</td>
+                        <td class="text-right font-semibold" contenteditable="true">2,400.00</td>
+                      </tr>
+                      <tr>
+                        <td class="text-center">5</td>
+                        <td contenteditable="true">ค่าบริการทางการพยาบาลและห้องพักฟื้นพิเศษ หอศัลยกรรม (3 วัน)</td>
+                        <td class="text-center" contenteditable="true">3</td>
+                        <td class="text-right" contenteditable="true">2,500.00</td>
+                        <td class="text-right" contenteditable="true">0.00</td>
+                        <td class="text-right font-semibold" contenteditable="true">7,500.00</td>
+                      </tr>
+                      <!-- Empty Rows to fill form -->
+                      <tr class="empty-row"><td class="text-center">6</td><td contenteditable="true"></td><td class="text-center" contenteditable="true"></td><td class="text-right" contenteditable="true"></td><td class="text-right" contenteditable="true"></td><td class="text-right" contenteditable="true"></td></tr>
+                      <tr class="empty-row"><td class="text-center">7</td><td contenteditable="true"></td><td class="text-center" contenteditable="true"></td><td class="text-right" contenteditable="true"></td><td class="text-right" contenteditable="true"></td><td class="text-right" contenteditable="true"></td></tr>
+                      <tr class="empty-row"><td class="text-center">8</td><td contenteditable="true"></td><td class="text-center" contenteditable="true"></td><td class="text-right" contenteditable="true"></td><td class="text-right" contenteditable="true"></td><td class="text-right" contenteditable="true"></td></tr>
+                      <tr class="empty-row"><td class="text-center">9</td><td contenteditable="true"></td><td class="text-center" contenteditable="true"></td><td class="text-right" contenteditable="true"></td><td class="text-right" contenteditable="true"></td><td class="text-right" contenteditable="true"></td></tr>
+                      <tr class="empty-row"><td class="text-center">10</td><td contenteditable="true"></td><td class="text-center" contenteditable="true"></td><td class="text-right" contenteditable="true"></td><td class="text-right" contenteditable="true"></td><td class="text-right" contenteditable="true"></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Totals Summary Table matching Image 3 Footer -->
+                <div class="sheet-totals-box">
+                  <div class="totals-notes-cell">
+                    <div class="notes-header">ความเห็นแพทย์ / แผนการดูแลรักษา (Doctor's Clinical Notes):</div>
+                    <div class="notes-content" id="sheet-notes-val" contenteditable="true">
+                      ผู้ป่วยรู้สึกตัวดี แผลผ่าตัดแห้งเรียบร้อย ไม่มีไข้ ให้สังเกตภาวะ O2sat เฝ้าระวัง 90% ให้ออกซิเจน Cannula 3 LPM ต่อเนื่อง นัด F/U ติดตามอาการอีก 1 สัปดาห์
+                    </div>
+                  </div>
+                  <div class="totals-table-cell">
+                    <table class="totals-table">
+                      <tr>
+                        <td class="total-label-col">
+                          <div class="th-lbl">รวมเป็นเงิน</div>
+                          <div class="en-lbl">Total</div>
+                        </td>
+                        <td class="total-val-col" contenteditable="true">54,950.00</td>
+                      </tr>
+                      <tr>
+                        <td class="total-label-col">
+                          <div class="th-lbl">หักส่วนลดพิเศษ</div>
+                          <div class="en-lbl">Special Discount</div>
+                        </td>
+                        <td class="total-val-col" contenteditable="true">5,000.00</td>
+                      </tr>
+                      <tr>
+                        <td class="total-label-col">
+                          <div class="th-lbl">ยอดรวมหลังหักส่วนลด</div>
+                          <div class="en-lbl">Total Discount</div>
+                        </td>
+                        <td class="total-val-col" contenteditable="true">49,950.00</td>
+                      </tr>
+                      <tr>
+                        <td class="total-label-col">
+                          <div class="th-lbl">จำนวนภาษีมูลค่าเพิ่ม 7 %</div>
+                          <div class="en-lbl">Value Added Tax</div>
+                        </td>
+                        <td class="total-val-col" contenteditable="true">0.00</td>
+                      </tr>
+                      <tr class="grand-total-row">
+                        <td class="total-label-col">
+                          <div class="th-lbl">จำนวนเงินรวมทั้งสิ้น</div>
+                          <div class="en-lbl">Grand Total</div>
+                        </td>
+                        <td class="total-val-col grand-val" contenteditable="true">49,950.00</td>
+                      </tr>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Signatures & Approval Footer -->
+                <div class="sheet-signatures-box">
+                  <div class="sig-col">
+                    <div class="sig-line-box">
+                      <div class="sig-placeholder" id="patient-sig-placeholder">ลงนามผู้ป่วย / ผู้มีอำนาจ</div>
+                    </div>
+                    <div class="sig-name">( น.ส. สมชาย คงกระพันธิ์ )</div>
+                    <div class="sig-role">ผู้ป่วย / ผู้รับมอบฉันทะ</div>
+                    <div class="sig-date">วันที่ 09/10/2569</div>
+                  </div>
+
+                  <div class="sig-col">
+                    <div class="sig-line-box" id="doctor-sig-box">
+                      <!-- Doctor Signature can be drawn or stamped here -->
+                      <div class="doctor-signature-badge" id="doctor-stamp-preview">
+                        <div class="stamp-circle">
+                          <span>EMR TOP HOSPITAL</span>
+                          <strong>แพทย์ผู้ตรวจ</strong>
+                          <small>APPROVED</small>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="sig-name">( นพ. ธนกฤต วิโรจน์กุล )</div>
+                    <div class="sig-role">แพทย์ผู้มีอำนาจลงนาม (ว.45892)</div>
+                    <div class="sig-date">วันที่ 09/10/2569 เวลา 11:45 น.</div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Interactive Annotation Canvas Overlay (Drawing, Text, Stamps) -->
+              <canvas id="annotation-canvas" class="annotation-canvas"></canvas>
+            </div>
+
+            <!-- Page 2 Preview Box (Subsequent page preview as in image 3) -->
+            <div class="page-divider-label">--- หน้า 2 ของเอกสาร ---</div>
+            <div class="medical-sheet-page page-subsequent" id="sheet-page-2">
+              <div class="form-sheet-content">
+                <div class="sheet-section-box supplier-info-box">
+                  <div class="info-cell cell-left">
+                    <div class="field-row">
+                      <span class="field-label-th">ผู้ขาย / หน่วยงาน</span>
+                      <span class="field-label-en">Supplier</span>
+                      <span class="field-val-text">โรงพยาบาลศูนย์การแพทย์ EMR TOP</span>
+                    </div>
+                  </div>
+                  <div class="info-cell cell-middle">
+                    <div class="meta-row">
+                      <div class="meta-title"><div>วันที่ :</div><div class="en-sub">Issue Date</div></div>
+                      <div class="meta-value">09/10/2569</div>
+                    </div>
+                  </div>
+                  <div class="info-cell cell-right">
+                    <div class="meta-title"><div>ผู้จัดทำ :</div><div class="en-sub">Prepared By</div></div>
+                    <div class="meta-value">นพ. ธนกฤต วิโรจน์กุล</div>
+                  </div>
+                </div>
+                <div class="sheet-table-box">
+                  <table class="clinical-sheet-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 7%;">เลขที่</th>
+                        <th style="width: 48%;">รายการ (หน้า 2)</th>
+                        <th style="width: 9%;">จำนวน</th>
+                        <th style="width: 12%;">ราคา/หน่วย</th>
+                        <th style="width: 10%;">ส่วนลด</th>
+                        <th style="width: 14%;">จำนวนเงิน</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="text-center">11</td>
+                        <td>ชุดอุปกรณ์ผ่าตัดปลอดเชื้อ Surgical Kit Laparoscopy</td>
+                        <td class="text-center">1</td>
+                        <td class="text-right">6,500.00</td>
+                        <td class="text-right">0.00</td>
+                        <td class="text-right">6,500.00</td>
+                      </tr>
+                      <tr class="empty-row"><td class="text-center">12</td><td></td><td></td><td></td><td></td><td></td></tr>
+                      <tr class="empty-row"><td class="text-center">13</td><td></td><td></td><td></td><td></td><td></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="sheet-totals-box">
+                  <div class="totals-notes-cell">บันทึกเพิ่มเติมสำหรับพยาบาลและเจ้าหน้าที่การเงิน</div>
+                  <div class="totals-table-cell">
+                    <table class="totals-table">
+                      <tr><td>รวมหน้านี้</td><td class="text-right">6,500.00</td></tr>
+                      <tr class="grand-total-row"><td>ยอดสุทธิรวมทั้งฉบับ</td><td class="text-right grand-val">56,450.00</td></tr>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- ================= VIEW 4: PHARMACY (ห้องยา) ================= -->
+      <section id="view-pharmacy" class="app-view">
+        <div class="top-brand-bar">
+          <div class="brand-left">
+            <span class="blue-indicator-bar" style="background: #2563eb;"></span>
+            <h1 class="brand-title">คิวเอกสารยา</h1>
+          </div>
+          <div class="brand-right">
+            <div class="department-badge ph-dept-badge" id="pharmacy-dept-tag">แผนก: OPD</div>
+          </div>
+        </div>
+
+        <div class="search-filter-card pharmacy-filter-box">
+          <!-- Search input -->
+          <div class="search-input-wrap ph-search-box">
+            <input type="text" id="pharmacy-search-input" placeholder="ค้นหาชื่อเอกสาร" autocomplete="off">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          </div>
+
+          <!-- Date & Location Filter Row -->
+          <div class="ph-meta-filter-row">
+            <div class="ph-meta-item">
+              <label class="ph-meta-label">วันที่</label>
+              <div class="ph-date-input-wrap">
+                <input type="text" id="pharmacy-date-picker" value="09/10/2569" placeholder="วว/ดด/ปปปป">
+                <i class="fa-regular fa-calendar ph-meta-icon"></i>
+              </div>
+            </div>
+            <div class="ph-meta-item">
+              <label class="ph-meta-label">สถานที่ของเอกสาร</label>
+              <div class="ph-select-wrap">
+                <select id="pharmacy-location-select">
+                  <option value="all">ทั้งหมด</option>
+                  <option value="opd-pharmacy-1">ห้องยาผู้ป่วยนอก 1</option>
+                  <option value="opd-pharmacy-2">ห้องยาผู้ป่วยนอก 2</option>
+                  <option value="ipd-pharmacy">ห้องยาผู้ป่วยใน</option>
+                </select>
+                <i class="fa-solid fa-chevron-down ph-chevron-icon"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pill Filter Buttons: OPD/IPD & Statuses -->
+          <div class="ph-pills-row">
+            <!-- OPD / IPD Pill Group -->
+            <div class="ph-pill-group ph-type-group" id="ph-type-pill-group">
+              <button type="button" class="ph-pill-btn active" data-type="OPD">OPD</button>
+              <button type="button" class="ph-pill-btn" data-type="IPD">IPD</button>
+            </div>
+
+            <!-- Status Pill Group (ทั้งหมด / รอดำเนินการ / กำลังเตรียม / เตรียมเสร็จแล้ว) -->
+            <div class="ph-pill-group ph-status-group" id="ph-status-pill-group">
+              <button type="button" class="ph-pill-btn active" data-status="all">ทั้งหมด</button>
+              <button type="button" class="ph-pill-btn" data-status="pending">รอดำเนินการ</button>
+              <button type="button" class="ph-pill-btn" data-status="preparing">กำลังเตรียม</button>
+              <button type="button" class="ph-pill-btn" data-status="completed">เตรียมเสร็จแล้ว</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary & Sort Header -->
+        <div class="ph-summary-strip">
+          <div class="ph-summary-left">
+            <h2 class="ph-summary-heading">รายการเอกสารทั้งหมด</h2>
+            <span class="ph-count-badge" id="pharmacy-total-count">5 เอกสาร</span>
+          </div>
+          <button type="button" class="ph-sort-btn" id="btn-sort-pharmacy">
+            <i class="fa-solid fa-bars-staggered"></i> จัดเรียงตามวันที่
+          </button>
+        </div>
+
+        <!-- Pharmacy Cards Grid (2 Columns) -->
+        <div class="pharmacy-grid-container" id="pharmacy-cards-container">
+          <!-- Dynamic cards populated by renderPharmacyOrders() -->
+        </div>
+      </section>
+
+      <!-- ================= VIEW 5: HISTORY (เอกสารย้อนหลัง) ================= -->
+      <section id="view-history" class="app-view">
+        <!-- Top Search Card (Matching Screenshot 2 & 3) -->
+        <div class="archive-search-card">
+          <div class="archive-search-header">
+            <span class="blue-indicator-bar" style="background: #2563eb;"></span>
+            <h2 class="archive-search-title">ขอดูเอกสารย้อนหลัง</h2>
+          </div>
+          <div class="archive-search-input-wrap">
+            <input type="text" id="archive-search-input" placeholder="ค้นหาชื่อเอกสาร" autocomplete="off">
+            <i class="fa-solid fa-magnifying-glass search-icon" id="btn-archive-search-icon"></i>
+          </div>
+        </div>
+
+        <!-- State A: Empty State (Matching Screenshot 3) -->
+        <div class="archive-empty-container" id="archive-empty-container">
+          <p class="archive-empty-text">ไม่มีข้อมูล</p>
+        </div>
+
+        <!-- State B: Patient & Requests View (Matching Screenshot 2) -->
+        <div class="archive-results-container" id="archive-results-container" style="display: none;">
+          <!-- Patient Summary Card -->
+          <div class="archive-patient-card" id="archive-patient-card">
+            <div class="archive-avatar-wrap">
+              <img src="images/avatar-female.jpg" alt="Patient Avatar" id="archive-patient-avatar" class="archive-avatar-img">
+            </div>
+            <div class="archive-patient-details">
+              <div class="archive-patient-name-row">
+                <h3 class="archive-patient-name" id="archive-patient-name">น.ส. สมชาย คงกระพันธิ์</h3>
+                <span class="archive-gender-tag female" id="archive-gender-tag">♀</span>
+              </div>
+              <div class="archive-patient-meta-row">
+                <div>อายุ: <span id="archive-patient-age">28 ปี</span></div>
+                <div>HN: <span id="archive-patient-hn">1223456/69</span></div>
+                <div>ห้อง: <span id="archive-patient-ward">หอศัลยกรรมทั่วไป</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Requests Action Header -->
+          <div class="archive-requests-action-bar">
+            <div class="archive-bar-left">
+              <h3 class="archive-bar-heading">คำขอทั้งหมด</h3>
+              <span class="archive-count-badge" id="archive-requests-count">3 รายการ</span>
+            </div>
+            <div class="archive-bar-right">
+              <button type="button" class="btn-archive-sort" id="btn-archive-sort">
+                <i class="fa-solid fa-bars-staggered"></i> จัดเรียงตามวันที่
+              </button>
+              <button type="button" class="btn-archive-create-trigger" id="btn-open-create-request">
+                <i class="fa-solid fa-plus"></i> สร้างคำขอใหม่
+              </button>
+            </div>
+          </div>
+
+          <!-- Requests List Cards -->
+          <div class="archive-requests-list" id="archive-requests-list">
+            <!-- Dynamic request cards populated by JS -->
+          </div>
+        </div>
+
+        <!-- State C: Create New Request Form View (Matching Screenshot 1) -->
+        <div class="archive-create-card" id="archive-create-card" style="display: none;">
+          <!-- Field 1: Document Category Dropdown -->
+          <div class="archive-form-group">
+            <label class="archive-form-label">เลือกประเภทเอกสารที่ต้องการ</label>
+            <div class="archive-select-wrap">
+              <select id="archive-form-category">
+                <option value="all">ทั้งหมด</option>
+                <option value="ipd">เอกสารผู้ป่วยใน (IPD)</option>
+                <option value="opd">เอกสารผู้ป่วยนอก (OPD)</option>
+                <option value="med">Medication Record</option>
+                <option value="lab">ผลตรวจห้องปฏิบัติการ (Lab)</option>
+              </select>
+              <i class="fa-solid fa-chevron-down archive-chevron-icon"></i>
+            </div>
+          </div>
+
+          <!-- Field 2: Date Range Pickers -->
+          <div class="archive-form-group">
+            <label class="archive-form-label">เลือกวันที่ต้องการ</label>
+            <div class="archive-daterange-row">
+              <div class="archive-date-box">
+                <input type="text" id="archive-form-date-start" value="09/10/2569">
+                <i class="fa-regular fa-calendar archive-date-icon"></i>
+              </div>
+              <span class="archive-date-sep">ถึง</span>
+              <div class="archive-date-box">
+                <input type="text" id="archive-form-date-end" value="09/10/2569">
+                <i class="fa-regular fa-calendar archive-date-icon"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Field 3: Specific Document Item Dropdown -->
+          <div class="archive-form-group">
+            <label class="archive-form-label">เลือกประเภทเอกสารที่ต้องการ</label>
+            <div class="archive-select-wrap">
+              <select id="archive-form-item">
+                <option value="" disabled selected>เลือกรายการที่ต้องการ</option>
+                <option value="IPD14000 - Medicaltion record">IPD14000 - Medicaltion record</option>
+                <option value="OPD11000 - Progress Note">OPD11000 - Progress Note</option>
+                <option value="IPD12000 - Operative Note">IPD12000 - Operative Note</option>
+                <option value="LAB10000 - Lab Summary Report">LAB10000 - Lab Summary Report</option>
+                <option value="DOC15000 - Medical Certificate">DOC15000 - Medical Certificate</option>
+              </select>
+              <i class="fa-solid fa-chevron-down archive-chevron-icon"></i>
+            </div>
+          </div>
+
+          <!-- Field 4: Description (Optional) Textarea -->
+          <div class="archive-form-group">
+            <label class="archive-form-label">เลือกประเภทเอกสารที่ต้องการ (หากมี)</label>
+            <textarea id="archive-form-description" class="archive-textarea" placeholder="เพิ่มคำอธิบาย" rows="4"></textarea>
+          </div>
+
+          <!-- Action Buttons -->
+          <button type="button" class="btn-archive-submit" id="btn-submit-new-request">
+            <i class="fa-regular fa-paper-plane"></i> ส่งคำขอ
+          </button>
+          <button type="button" class="btn-archive-cancel" id="btn-cancel-new-request">
+            <i class="fa-solid fa-arrow-left"></i> ย้อนกลับ
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 6: SETTINGS (ตั้งค่าแม่แบบ & ชุดฟอร์ม) ================= -->
+      <section id="view-settings" class="app-view">
+        <div class="settings-page-wrapper">
+          
+          <!-- Top Card: Header + Search + Filter Pills -->
+          <div class="settings-top-card">
+            <!-- Header with blue bar -->
+            <div class="settings-header-line">
+              <span class="settings-blue-bar"></span>
+              <h2 class="settings-header-title">หน้าหลัก</h2>
+            </div>
+
+            <!-- Search input -->
+            <div class="settings-search-wrap">
+              <input type="text" id="settings-search-input" class="settings-search-input" placeholder="ค้นหาชื่อเอกสาร" autocomplete="off">
+              <i class="fa-solid fa-magnifying-glass settings-search-icon"></i>
+            </div>
+
+            <!-- Filter Pills Row (OPD/IPD and Template เดี่ยว/ชุดฟอร์ม) -->
+            <div class="settings-pills-row">
+              <!-- Department Pills (OPD / IPD) -->
+              <div class="settings-dept-group">
+                <button type="button" class="settings-pill-dept active" data-dept="opd" id="btn-settings-dept-opd">OPD</button>
+                <button type="button" class="settings-pill-dept" data-dept="ipd" id="btn-settings-dept-ipd">IPD</button>
+              </div>
+
+              <!-- Sub-category Pills (Template เดี่ยว / ชุดฟอร์ม) -->
+              <div class="settings-type-group">
+                <button type="button" class="settings-pill-type active" data-type="single" id="btn-settings-type-single">
+                  Template เดี่ยว <span class="pill-count-text" id="badge-count-single">(6)</span>
+                </button>
+                <button type="button" class="settings-pill-type" data-type="set" id="btn-settings-type-set">
+                  ชุดฟอร์ม
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section Content Area: List Header + Items -->
+          <div class="settings-content-area">
+            <!-- List Header Row -->
+            <div class="settings-list-header">
+              <div class="settings-list-title-wrap">
+                <h3 class="settings-list-title" id="settings-list-title">Template ทั้งหมด</h3>
+                <span class="settings-count-badge" id="settings-count-badge">5 รายการ</span>
+              </div>
+              <button type="button" class="settings-btn-create" id="btn-settings-create">
+                <i class="fa-solid fa-plus"></i> <span id="settings-create-label">สร้าง Template ใหม่</span>
+              </button>
+            </div>
+
+            <!-- Items List Container -->
+            <div class="settings-items-list" id="settings-items-list">
+              <!-- Dynamically populated by JS -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= VIEW 7: CREATE TEMPLATE (สร้าง Template ใหม่) ================= -->
+      <section id="view-create-template" class="app-view">
+        <div class="tmpl-create-page-wrapper">
+          
+          <!-- Top Bar: Cancel & Save Action Buttons -->
+          <div class="tmpl-top-actions-bar">
+            <button type="button" class="btn-tmpl-action btn-tmpl-cancel" id="btn-tmpl-cancel">
+              <i class="fa-solid fa-xmark"></i> ยกเลิก
+            </button>
+            <button type="button" class="btn-tmpl-action btn-tmpl-save" id="btn-tmpl-save">
+              <i class="fa-solid fa-check"></i> บันทึก
+            </button>
+          </div>
+
+          <!-- Top Configuration Card (ประเภทเอกสาร, Checkbox เอกสารยา, อัปโหลดไฟล์) -->
+          <div class="tmpl-config-card">
+            
+            <!-- Row 1: Document Type Selection & Pharmacy Checkbox -->
+            <div class="tmpl-type-row">
+              <div class="tmpl-type-select-wrap">
+                <label class="tmpl-field-label" for="tmpl-doc-type-select">ประเภทเอกสาร</label>
+                <div class="tmpl-custom-select-wrap">
+                  <select id="tmpl-doc-type-select" class="tmpl-custom-select">
+                    <option value="" disabled selected>กรุณาเลือกประเภทเอกสาร</option>
+                    <option value="ใบรับรองแพทย์">ใบรับรองแพทย์ (Medical Certificate)</option>
+                    <option value="บันทึกการตรวจรักษา">บันทึกการตรวจรักษา (Progress Note)</option>
+                    <option value="ใบสั่งยาและคำแนะนำ">ใบสั่งยาและคำแนะนำ (Doctor's Order)</option>
+                    <option value="หนังสือยินยอมการรักษา">หนังสือยินยอมการรักษา (Consent Form)</option>
+                    <option value="ใบส่งตรวจแล็บ">ใบส่งตรวจแล็บ (Lab Request)</option>
+                    <option value="ใบส่งตรวจรังสี">ใบส่งตรวจรังสี (X-Ray Order)</option>
+                    <option value="ใบสรุปค่ารักษาพยาบาล">ใบสรุปค่ารักษาพยาบาล (Billing Sheet)</option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down tmpl-select-chevron"></i>
+                </div>
+              </div>
+
+              <div class="tmpl-pharmacy-check-wrap">
+                <label class="tmpl-checkbox-label" for="tmpl-is-pharmacy-checkbox">
+                  <input type="checkbox" id="tmpl-is-pharmacy-checkbox" class="tmpl-checkbox-input">
+                  <span class="tmpl-checkbox-custom"></span>
+                  <span class="tmpl-checkbox-text">เป็นเอกสารยา (ส่งเข้าคิวห้องยาเมื่อสร้างเอกสารจริง)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Row 2: File Upload Heading & Upload Button -->
+            <div class="tmpl-upload-header-row">
+              <span class="tmpl-upload-title">อัปโหลดไฟล์</span>
+              <button type="button" class="btn-tmpl-upload" id="btn-tmpl-trigger-upload">
+                <i class="fa-solid fa-arrow-up-from-bracket"></i> อัปโหลดไฟล์
+              </button>
+              <input type="file" id="tmpl-file-input" accept="image/*,application/pdf" multiple style="display: none;">
+            </div>
+
+            <!-- Row 3: Uploaded Pages Thumbnails Carousel/List -->
+            <div class="tmpl-thumbnails-row" id="tmpl-thumbnails-container">
+              <!-- Dynamically populated or default 5 sample pages -->
+            </div>
+
+          </div>
+
+          <!-- Bottom Editor Area: Collapsible Sidebar + Document Preview -->
+          <div class="tmpl-editor-container">
+            
+            <!-- Left Collapsible Sidebar -->
+            <aside class="tmpl-sidebar" id="tmpl-editor-sidebar">
+              <!-- Collapse Toggle Button Tab (Shown when expanded) -->
+              <button type="button" class="tmpl-sidebar-toggle-btn" id="btn-toggle-tmpl-sidebar" title="พับเก็บเมนู">
+                <i class="fa-solid fa-chevron-left" id="icon-toggle-tmpl-sidebar"></i>
+              </button>
+
+              <!-- Collapsed Mini Rail (Shown when collapsed, matching provided screenshot) -->
+              <div class="tmpl-sidebar-collapsed-rail" id="tmpl-sidebar-collapsed-rail">
+                <!-- Top Extended Tab with Layers + Chevron Right -->
+                <button type="button" class="tmpl-rail-top-tab" id="btn-rail-expand" title="ขยายเมนูด้านข้าง">
+                  <i class="fa-solid fa-layer-group rail-top-icon"></i>
+                  <i class="fa-solid fa-chevron-right rail-chevron-icon"></i>
+                </button>
+                
+                <!-- Rail Item Icons -->
+                <div class="tmpl-rail-items-list">
+                  <button type="button" class="tmpl-rail-icon-btn active" id="btn-rail-fields" title="เลือก Field auto">
+                    <i class="fa-regular fa-clone"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="tmpl-sidebar-inner" id="tmpl-sidebar-inner">
+                <!-- Section A: เลือก Field auto -->
+                <div class="tmpl-sidebar-section">
+                  <h3 class="tmpl-sidebar-heading">เลือก Field auto</h3>
+                  <div class="tmpl-auto-fields-list" id="tmpl-auto-fields-list">
+                    
+                    <div class="tmpl-auto-field-item">
+                      <span class="tmpl-auto-field-name">ชื่อ - นามสกุล</span>
+                      <button type="button" class="btn-add-auto-field" data-field-id="f-name" data-field-label="ชื่อ - นามสกุล" title="เพิ่ม Field">
+                        <i class="fa-solid fa-plus"></i>
+                      </button>
+                    </div>
+
+                    <div class="tmpl-auto-field-item">
+                      <span class="tmpl-auto-field-name">HN</span>
+                      <button type="button" class="btn-add-auto-field" data-field-id="f-hn" data-field-label="HN" title="เพิ่ม Field">
+                        <i class="fa-solid fa-plus"></i>
+                      </button>
+                    </div>
+
+                    <div class="tmpl-auto-field-item">
+                      <span class="tmpl-auto-field-name">อายุ</span>
+                      <button type="button" class="btn-add-auto-field" data-field-id="f-age" data-field-label="อายุ" title="เพิ่ม Field">
+                        <i class="fa-solid fa-plus"></i>
+                      </button>
+                    </div>
+
+                    <div class="tmpl-auto-field-item">
+                      <span class="tmpl-auto-field-name">วันที่</span>
+                      <button type="button" class="btn-add-auto-field" data-field-id="f-date" data-field-label="วันที่" title="เพิ่ม Field">
+                        <i class="fa-solid fa-plus"></i>
+                      </button>
+                    </div>
+
+                    <div class="tmpl-auto-field-item">
+                      <span class="tmpl-auto-field-name">วันที่เอกสาร</span>
+                      <button type="button" class="btn-add-auto-field" data-field-id="f-doc-date" data-field-label="วันที่เอกสาร" title="เพิ่ม Field">
+                        <i class="fa-solid fa-plus"></i>
+                      </button>
+                    </div>
+
+                  </div>
+
+                  <!-- Button เพิ่ม Field manual -->
+                  <button type="button" class="btn-manage-auto-fields" id="btn-manage-auto-fields" onclick="openManageAutoFieldsModal()">
+                    <i class="fa-solid fa-plus"></i> เพิ่ม Field manual
+                  </button>
+                </div>
+
+                <!-- Section B: Field ที่วางไว้ (X) -->
+                <div class="tmpl-sidebar-section tmpl-placed-section">
+                  <h3 class="tmpl-sidebar-heading" id="tmpl-placed-heading">Field ที่วางไว้ (2)</h3>
+                  
+                  <div class="tmpl-placed-cards-list" id="tmpl-placed-cards-container">
+                    <!-- Dynamically populated -->
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Right Document Page Viewer -->
+            <div class="tmpl-doc-preview-area" id="tmpl-doc-preview-area">
+              <div class="tmpl-page-indicator" id="tmpl-current-page-indicator">หน้าที่ 1</div>
+              
+              <div class="tmpl-preview-paper-scroller" id="tmpl-paper-scroller">
+                <div class="tmpl-preview-paper" id="tmpl-preview-paper">
+                  <!-- The uploaded or sample document page image -->
+                  <img src="images/doc-paper.jpg" alt="Template Preview Page" id="tmpl-preview-page-img" class="tmpl-preview-image">
+                  
+                  <!-- Placed Fields Overlays Layer -->
+                  <div class="tmpl-placed-overlay-layer" id="tmpl-placed-overlay-layer">
+                    <!-- Dynamic placed tags -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FLOATING DOCK / BOTTOM NAVIGATION BAR (Exact Match with Provided Design) -->
+    <nav class="floating-dock-nav" id="floating-dock">
+      <div class="dock-container">
+        <!-- 1. หน้าหลัก (Home) -->
+        <button class="dock-item active" id="dock-btn-home" data-tab="home" data-view="view-patients" title="หน้าหลัก">
+          <div class="dock-icon-wrap">
+            <svg class="dock-icon-svg" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5 12 3l9 7.5V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <path d="M9 22v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/>
+            </svg>
+          </div>
+          <span class="dock-label">หน้าหลัก</span>
+        </button>
+
+        <!-- 2. ห้องยา (Pharmacy) -->
+        <button class="dock-item" id="dock-btn-pharmacy" data-tab="pharmacy" data-view="view-pharmacy" title="ห้องยา">
+          <div class="dock-icon-wrap">
+            <svg class="dock-icon-svg" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/>
+              <path d="m8.5 8.5 7 7"/>
+            </svg>
+          </div>
+          <span class="dock-label">ห้องยา</span>
+        </button>
+
+        <!-- 3. เอกสารย้อนหลัง (History) -->
+        <button class="dock-item" id="dock-btn-history" data-tab="history" data-view="view-history" title="เอกสารย้อนหลัง">
+          <div class="dock-icon-wrap">
+            <svg class="dock-icon-svg" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M12 7v5l4 2"/>
+            </svg>
+          </div>
+          <span class="dock-label">เอกสารย้อนหลัง</span>
+        </button>
+
+        <!-- 4. ตั้งค่า (Settings) -->
+        <button class="dock-item" id="dock-btn-settings" data-tab="settings" data-view="view-settings" title="ตั้งค่า">
+          <div class="dock-icon-wrap">
+            <svg class="dock-icon-svg" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3.2"/>
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            </svg>
+          </div>
+          <span class="dock-label">ตั้งค่า</span>
+        </button>
+
+        <!-- 5. Profile Avatar (Doctor) -->
+        <button class="dock-avatar-btn" id="dock-btn-profile" title="ข้อมูลแพทย์ / โปรไฟล์ส่วนตัว">
+          <div class="dock-avatar-ring">
+            <img src="images/dock-avatar.png" alt="Doctor Profile" class="dock-avatar-img">
+          </div>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ================= MODALS & POPUPS ================= -->
+
+    <!-- Modal 1: Forward Document (ส่งต่อเอกสาร) -->
+    <div class="modal-backdrop" id="modal-forward-doc">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <i class="fa-solid fa-share-nodes text-teal"></i>
+            <h3 class="modal-title">ส่งต่อเอกสารผู้ป่วย</h3>
+          </div>
+          <button class="modal-close-btn" data-close-modal="modal-forward-doc">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="forward-patient-summary" id="forward-patient-info">
+            <div class="p-name">น.ส. สมชาย คงกระพันธิ์ (HN: 1223456/69)</div>
+            <div class="p-ward">หอศัลยกรรมทั่วไป • เตียง 08-B</div>
+          </div>
+
+          <form id="form-forward-doc" onsubmit="return false;">
+            <div class="form-group">
+              <label class="form-label">เลือกเอกสารที่ต้องการส่งต่อ:</label>
+              <div class="doc-select-checklist" id="forward-doc-checklist">
+                <label class="check-item"><input type="checkbox" checked value="ใบรับรองแพทย์"> ใบรับรองแพทย์ (สร้างเมื่อ 10/07/2569)</label>
+                <label class="check-item"><input type="checkbox" checked value="ผลตรวจแล็บ CBC/LFT"> ผลตรวจแล็บ CBC/LFT (10/07/2569)</label>
+                <label class="check-item"><input type="checkbox" value="ใบสั่งยาและสรุปค่าใช้จ่าย"> ใบสั่งยาและสรุปค่าใช้จ่าย</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="forward-to-doctor">แพทย์ / แผนกปลายทาง:</label>
+              <select id="forward-to-doctor" class="form-select">
+                <option value="dr_surgery">นพ. ธีรเดช เจริญสุข (ศัลยศาสตร์)</option>
+                <option value="dr_med">พญ. พิมพา กาญจนวัฒน์ (อายุรกรรม)</option>
+                <option value="dr_cardio">นพ. ปริญญา วงศ์สว่าง (หัวใจและหลอดเลือด)</option>
+                <option value="dept_er">ห้องฉุกเฉิน (ER Center)</option>
+                <option value="dept_ipd2">หอผู้ป่วยวิกฤต (ICU 1)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ระดับความเร่งด่วน:</label>
+              <div class="priority-radio-group">
+                <label class="priority-option normal"><input type="radio" name="priority" value="normal" checked> <span>ปกติ (Routine)</span></label>
+                <label class="priority-option urgent"><input type="radio" name="priority" value="urgent"> <span>ด่วน (Urgent)</span></label>
+                <label class="priority-option emergency"><input type="radio" name="priority" value="emergency"> <span>ด่วนที่สุด (Emergency)</span></label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="forward-note">บันทึกข้อความถึงแพทย์ปลายทาง (Consult Note):</label>
+              <textarea id="forward-note" class="form-textarea" rows="3" placeholder="ระบุเหตุผลในการส่งต่อ หรือประเด็นที่ต้องการปรึกษา..."></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cancel" data-close-modal="modal-forward-doc">ยกเลิก</button>
+          <button class="btn-confirm-send" id="btn-submit-forward">
+            <i class="fa-solid fa-paper-plane"></i> ยืนยันการส่งต่อ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 2: Create New Document (สร้างเอกสารใหม่) -->
+    <div class="modal-backdrop" id="modal-create-doc">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <i class="fa-solid fa-file-circle-plus text-teal"></i>
+            <h3 class="modal-title">สร้างเอกสารเวชระเบียนใหม่</h3>
+          </div>
+          <button class="modal-close-btn" data-close-modal="modal-create-doc">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="template-selector-grid">
+            <div class="template-card selected" data-template="medical_cert">
+              <div class="tpl-icon"><i class="fa-solid fa-file-medical"></i></div>
+              <div class="tpl-info">
+                <h4>ใบรับรองแพทย์</h4>
+                <p>Medical Certificate พร้อมการวินิจฉัยและสิทธิลาพักฟื้น</p>
+              </div>
+            </div>
+
+            <div class="template-card" data-template="billing_sheet">
+              <div class="tpl-icon"><i class="fa-solid fa-receipt"></i></div>
+              <div class="tpl-info">
+                <h4>เอกสารสั่งการรักษา & บิลค่ารักษา</h4>
+                <p>แบบฟอร์มตามมาตรฐาน EMR TOP พร้อมตารางสรุปยอด</p>
+              </div>
+            </div>
+
+            <div class="template-card" data-template="progress_note">
+              <div class="tpl-icon"><i class="fa-solid fa-notes-medical"></i></div>
+              <div class="tpl-info">
+                <h4>บันทึกความก้าวหน้า (Progress Note)</h4>
+                <p>SOAP Note รายวัน สำหรับแพทย์ผู้ตรวจ</p>
+              </div>
+            </div>
+
+            <div class="template-card" data-template="lab_order">
+              <div class="tpl-icon"><i class="fa-solid fa-vial-virus"></i></div>
+              <div class="tpl-info">
+                <h4>ใบสั่งตรวจทางห้องปฏิบัติการ (Lab Order)</h4>
+                <p>รายการตรวจเลือด ปัสสาวะ และผลวิเคราะห์</p>
+              </div>
+            </div>
+
+            <div class="template-card" data-template="consent_form">
+              <div class="tpl-icon"><i class="fa-solid fa-file-signature"></i></div>
+              <div class="tpl-info">
+                <h4>หนังสือยินยอมการรักษา / ผ่าตัด</h4>
+                <p>Informed Consent Form พร้อมพื้นที่ลงนาม</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group mt-4">
+            <label class="form-label" for="new-doc-title">ชื่อเอกสาร:</label>
+            <input type="text" id="new-doc-title" class="form-input" value="ใบรับรองแพทย์ - ตรวจสุขภาพทั่วไป">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="new-doc-pages">จำนวนหน้า:</label>
+            <input type="number" id="new-doc-pages" class="form-input" value="16" min="1" max="50">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cancel" data-close-modal="modal-create-doc">ยกเลิก</button>
+          <button class="btn-confirm-send" id="btn-submit-create-doc">
+            <i class="fa-solid fa-plus"></i> สร้างและเปิดเอกสาร
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 3: Doctor Digital Signature Pad -->
+    <div class="modal-backdrop" id="modal-signature-pad">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <i class="fa-solid fa-signature text-primary"></i>
+            <h3 class="modal-title">ลงนามแพทย์ดิจิทัล (Doctor Electronic Signature)</h3>
+          </div>
+          <button class="modal-close-btn" data-close-modal="modal-signature-pad">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="doc-sig-info-box">
+            <span>แพทย์ผู้ลงนาม: <strong>นพ. ธนกฤต วิโรจน์กุล (ว.45892)</strong></span>
+            <span>วันที่-เวลา: <strong id="sig-modal-datetime">09/10/2569 12:00 น.</strong></span>
+          </div>
+
+          <div class="signature-canvas-wrap">
+            <canvas id="sig-pad-canvas" width="500" height="200"></canvas>
+            <div class="sig-guide-line">ลายเซ็นแพทย์</div>
+          </div>
+
+          <div class="sig-tools-row">
+            <button class="btn-clear-sig" id="btn-clear-sig"><i class="fa-solid fa-eraser"></i> ล้างลายเซ็น</button>
+            <div class="sig-color-options">
+              <span class="label">สีหมึก:</span>
+              <button class="sig-color active" style="background:#0044cc;" data-color="#0044cc"></button>
+              <button class="sig-color" style="background:#000000;" data-color="#000000"></button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cancel" data-close-modal="modal-signature-pad">ยกเลิก</button>
+          <button class="btn-confirm-send" id="btn-apply-signature">
+            <i class="fa-solid fa-check"></i> ประทับลายเซ็นลงเอกสาร
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 4: Doctor Profile Info (ข้อมูลแพทย์) -->
+    <div class="modal-backdrop" id="modal-doctor-profile">
+      <div class="modal-card doc-profile-modal-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <i class="fa-solid fa-id-card text-primary"></i>
+            <h3 class="modal-title">ข้อมูลแพทย์ประจำระบบ (Doctor Profile)</h3>
+          </div>
+          <button class="modal-close-btn" data-close-modal="modal-doctor-profile">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="profile-hero-card">
+            <div class="profile-hero-avatar-wrap">
+              <img src="images/dock-avatar.png" alt="Doctor" class="profile-hero-avatar">
+              <span class="online-indicator-dot"></span>
+            </div>
+            <div class="profile-hero-text">
+              <h3>นพ. ธนกฤต วิโรจน์กุล (M.D., FRCS)</h3>
+              <p class="role-tag">เลขที่ใบประกอบวิชาชีพ ว.45892</p>
+              <p class="dept-tag">แพทย์ผู้เชี่ยวชาญศัลยศาสตร์ทั่วไป • ศูนย์การแพทย์ EMR TOP</p>
+            </div>
+          </div>
+
+          <div class="profile-info-grid">
+            <div class="prof-info-item">
+              <span class="prof-label"><i class="fa-solid fa-hospital"></i> แผนกปฏิบัติงาน</span>
+              <span class="prof-val">หอผู้ป่วยศัลยกรรม (IPD) / แผนกผู้ป่วยนอก (OPD)</span>
+            </div>
+            <div class="prof-info-item">
+              <span class="prof-label"><i class="fa-solid fa-clock"></i> สถานะเวรปัจจุบัน</span>
+              <span class="prof-val text-success"><i class="fa-solid fa-circle"></i> ปฏิบัติหน้าที่ (On Duty)</span>
+            </div>
+            <div class="prof-info-item">
+              <span class="prof-label"><i class="fa-solid fa-file-signature"></i> สิทธิ์การลงนาม E-Sign</span>
+              <span class="prof-val text-primary"><i class="fa-solid fa-shield-check"></i> ได้รับอนุญาตระดับแพทย์เจ้าของไข้</span>
+            </div>
+            <div class="prof-info-item">
+              <span class="prof-label"><i class="fa-solid fa-phone"></i> เบอร์โทรภายใน</span>
+              <span class="prof-val">ต่อ 4589 (ห้องพักแพทย์ศัลยกรรม)</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cancel" data-close-modal="modal-doctor-profile">ปิดหน้าต่าง</button>
+          <button class="btn-confirm-send" onclick="showToast('ข้อมูลแพทย์', 'ซิงค์สถานะแพทย์เรียบร้อย'); document.getElementById('modal-doctor-profile').classList.remove('open');">
+            <i class="fa-solid fa-arrows-rotate"></i> ซิงค์ข้อมูลแพทย์
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 5: Pharmacy Order Detail (รายละเอียดใบสั่งยา / เอกสารยา) -->
+    <div class="modal-backdrop" id="modal-pharmacy-order-detail">
+      <div class="modal-card modal-pharmacy-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <i class="fa-solid fa-file-prescription text-primary"></i>
+            <h3 class="modal-title" id="ph-modal-title">รายละเอียดเอกสารยา (Prescription Details)</h3>
+          </div>
+          <button class="modal-close-btn" data-close-modal="modal-pharmacy-order-detail">&times;</button>
+        </div>
+        <div class="modal-body" id="ph-modal-body">
+          <!-- Dynamic Content Rendered by JS -->
+        </div>
+        <div class="modal-footer" id="ph-modal-footer">
+          <button class="btn-cancel" data-close-modal="modal-pharmacy-order-detail">ปิดหน้าต่าง</button>
+          <button class="btn-confirm-send" id="btn-ph-modal-print" onclick="window.print()">
+            <i class="fa-solid fa-print"></i> พิมพ์ใบสั่งยา
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 6: Edit / Create Template (แก้ไข/สร้างแม่แบบเอกสาร / ชุดฟอร์ม) -->
+    <div class="modal-backdrop" id="modal-template-editor">
+      <div class="modal-card modal-formset-card">
+        <div class="modal-header formset-modal-header">
+          <h3 class="modal-title" id="template-editor-modal-title">แก้ไขชุดฟอร์ม</h3>
+          <button class="modal-close-btn formset-close-btn" data-close-modal="modal-template-editor">&times;</button>
+        </div>
+        <div class="modal-body formset-modal-body">
+          <form id="form-template-editor" onsubmit="event.preventDefault();">
+            <input type="hidden" id="tmpl-edit-id">
+            <input type="hidden" id="tmpl-edit-mode" value="edit">
+
+            <!-- Container for Form Set (ชุดฟอร์ม) -->
+            <div id="section-formset-editor">
+              <div class="formset-form-group" style="margin-bottom: 16px;">
+                <label class="formset-label" for="formset-edit-title">ชื่อชุดฟอร์ม</label>
+                <input type="text" id="formset-edit-title" class="formset-input" placeholder="CERT01 - ใบรับรองแพทย์">
+              </div>
+
+              <div class="formset-form-group" style="margin-bottom: 18px; position: relative;">
+                <label class="formset-label">เลือก template ที่ต้องการ (เลือกได้มากกว่า 1 รายการ)</label>
+                <div class="formset-dropdown-trigger" id="formset-dropdown-trigger" tabindex="0">
+                  <span id="formset-dropdown-label">เลือก template</span>
+                  <i class="fa-solid fa-chevron-down formset-chevron" id="formset-chevron-icon"></i>
+                </div>
+                <!-- Selection Checklist Dropdown Popup -->
+                <div class="formset-checklist-dropdown" id="formset-checklist-dropdown" style="display: none;">
+                  <div class="formset-checklist-search-wrap">
+                    <input type="text" id="formset-checklist-search" class="formset-checklist-search" placeholder="ค้นหา template...">
+                  </div>
+                  <div class="formset-checklist-options" id="formset-checklist-options">
+                    <!-- Populated dynamically via JS -->
+                  </div>
+                </div>
+              </div>
+
+              <div class="formset-form-group" style="margin-bottom: 8px;">
+                <label class="formset-label" id="formset-selected-label">รายการ template ที่เลือก (2)</label>
+                <div class="formset-selected-list" id="formset-selected-list">
+                  <!-- Populated dynamically via JS, draggable items -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Container for Single Template (แม่แบบเดี่ยว) -->
+            <div id="section-single-editor" style="display: none;">
+              <div class="form-group" style="margin-bottom: 14px;">
+                <label class="form-label" for="tmpl-edit-code" style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#475569;">
+                  รหัสเอกสาร
+                </label>
+                <input type="text" id="tmpl-edit-code" class="form-input" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;" placeholder="เช่น CERT01">
+              </div>
+
+              <div class="form-group" style="margin-bottom: 14px;">
+                <label class="form-label" for="tmpl-edit-title" style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#475569;">
+                  ชื่อเอกสาร / ชื่อ Template <span class="text-danger">*</span>
+                </label>
+                <input type="text" id="tmpl-edit-title" class="form-input" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;" placeholder="เช่น CERT01 - ใบรับรองแพทย์">
+              </div>
+
+              <div class="form-group" id="group-tmpl-edit-sub" style="margin-bottom: 14px;">
+                <label class="form-label" for="tmpl-edit-sub" style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#475569;">
+                  รายละเอียด
+                </label>
+                <input type="text" id="tmpl-edit-sub" class="form-input" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;" placeholder="เช่น ใบรับรองแพทย์ตรวจสุขภาพทั่วไป">
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer formset-modal-footer">
+          <button type="button" class="btn-formset-cancel" data-close-modal="modal-template-editor">
+            <i class="fa-solid fa-xmark"></i> ยกเลิก
+          </button>
+          <button type="button" class="btn-formset-save" id="btn-save-template-modal">
+            <i class="fa-solid fa-check"></i> บันทึก
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 7: Manage Auto Fields (เพิ่มช่องกรอกข้อมูล input field) -->
+    <div class="modal-backdrop" id="modal-manage-auto-fields">
+      <div class="modal-card modal-manage-fields-card">
+        <div class="modal-header manage-fields-header">
+          <h3 class="manage-fields-modal-title">เพิ่มช่องกรอกข้อมูล (input field)</h3>
+          <button type="button" class="modal-close-btn" data-close-modal="modal-manage-auto-fields" onclick="closeManageAutoFieldsModal()" aria-label="ปิด">&times;</button>
+        </div>
+        <div class="modal-body manage-fields-body">
+          <form id="form-manage-auto-fields" onsubmit="event.preventDefault(); addNewCustomAutoField();">
+            <!-- 1. เลือกประเภท -->
+            <div class="manage-fields-form-group">
+              <label class="manage-fields-form-label">เลือกประเภท</label>
+              <div class="manage-fields-type-radios">
+                <label class="manage-fields-radio-label">
+                  <input type="radio" name="auto-field-type" value="checkbox" class="manage-fields-radio-input" checked>
+                  <span class="manage-fields-radio-text">Checkbox</span>
+                </label>
+                <label class="manage-fields-radio-label">
+                  <input type="radio" name="auto-field-type" value="text" class="manage-fields-radio-input">
+                  <span class="manage-fields-radio-text">ข้อความ</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 2. หัวข้อ -->
+            <div class="manage-fields-form-group">
+              <label class="manage-fields-form-label" for="input-manage-field-topic">หัวข้อ</label>
+              <input type="text" id="input-manage-field-topic" class="manage-fields-form-input" placeholder="เช่น Blood type" autocomplete="off">
+            </div>
+
+            <!-- 3. ป้ายแสดงผล -->
+            <div class="manage-fields-form-group">
+              <label class="manage-fields-form-label" for="input-manage-field-label">ป้ายแสดงผล</label>
+              <input type="text" id="input-manage-field-label" class="manage-fields-form-input" placeholder="เช่น กรุ๊ปเลือด" autocomplete="off">
+            </div>
+
+            <!-- 4. ปุ่ม เพิ่ม Field -->
+            <button type="button" class="btn-manage-submit-add" id="btn-manage-submit-add" onclick="addNewCustomAutoField()">
+              <i class="fa-solid fa-plus"></i> เพิ่ม Field
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-notify" class="toast-notification">
+      <i class="toast-icon fa-solid fa-circle-check"></i>
+      <div class="toast-content">
+        <div class="toast-title" id="toast-title">สำเร็จ</div>
+        <div class="toast-desc" id="toast-desc">ดำเนินการเรียบร้อยแล้ว</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/mockData.js?v=2.0"></script>
+  <script src="js/canvasEngine.js?v=2.0"></script>
+  <script src="js/app.js?v=2.1"></script>
+  <script>
+    // Manage Auto Fields Data & Logic
+    window.availableAutoFields = window.availableAutoFields || [
+      { id: 'f-name', topic: 'Name', label: 'ชื่อ - นามสกุล', type: 'text' },
+      { id: 'f-hn', topic: 'HN', label: 'HN', type: 'text' },
+      { id: 'f-age', topic: 'Age', label: 'อายุ', type: 'text' },
+      { id: 'f-date', topic: 'Date', label: 'วันที่', type: 'text' },
+      { id: 'f-doc-date', topic: 'DocDate', label: 'วันที่เอกสาร', type: 'text' }
+    ];
+
+    window.openManageAutoFieldsModal = function() {
+      var modal = document.getElementById('modal-manage-auto-fields');
+      if (modal) {
+        modal.classList.add('open');
+        modal.style.setProperty('display', 'flex', 'important');
+        modal.style.setProperty('z-index', '99999', 'important');
+        modal.style.setProperty('visibility', 'visible', 'important');
+        modal.style.setProperty('opacity', '1', 'important');
+
+        var topicInput = document.getElementById('input-manage-field-topic');
+        var labelInput = document.getElementById('input-manage-field-label');
+        if (topicInput) topicInput.value = '';
+        if (labelInput) labelInput.value = '';
+
+        var checkRadio = document.querySelector('input[name="auto-field-type"][value="checkbox"]');
+        if (checkRadio) checkRadio.checked = true;
+
+        if (topicInput) setTimeout(function() { topicInput.focus(); }, 100);
+      }
+    };
+
+    window.closeManageAutoFieldsModal = function() {
+      var modal = document.getElementById('modal-manage-auto-fields');
+      if (modal) {
+        modal.classList.remove('open');
+        modal.style.setProperty('display', 'none', 'important');
+      }
+    };
+
+    window.addNewCustomAutoField = function() {
+      var topicInput = document.getElementById('input-manage-field-topic');
+      var labelInput = document.getElementById('input-manage-field-label');
+      var topicVal = topicInput ? topicInput.value.trim() : '';
+      var labelVal = labelInput ? labelInput.value.trim() : '';
+
+      if (!topicVal && !labelVal) {
+        if (typeof showToast === 'function') {
+          showToast('แจ้งเตือน', 'กรุณากรอกหัวข้อ หรือ ป้ายแสดงผล');
+        } else {
+          alert('กรุณากรอกหัวข้อ หรือ ป้ายแสดงผล');
+        }
+        if (topicInput) topicInput.focus();
+        return;
+      }
+
+      var selectedTypeEl = document.querySelector('input[name="auto-field-type"]:checked');
+      var typeVal = selectedTypeEl ? selectedTypeEl.value : 'checkbox';
+
+      var finalLabel = labelVal || topicVal;
+      var finalTopic = topicVal || labelVal;
+
+      // 1. Direct placement onto document canvas (comes out like Field auto)
+      if (typeof window.addManualFieldToDocument === 'function') {
+        window.addManualFieldToDocument({
+          topic: finalTopic,
+          label: finalLabel,
+          type: typeVal
+        });
+      } else if (window.placedTemplateFields) {
+        var isCheckbox = (typeVal === 'checkbox');
+        var placedName = isCheckbox ? '[✓] ' + finalLabel : finalLabel;
+        var newPlaced = {
+          id: 'pl-' + Date.now(),
+          name: placedName,
+          topic: finalTopic,
+          label: finalLabel,
+          type: typeVal,
+          sample: isCheckbox ? '[✓] ' + finalLabel : finalLabel,
+          size: 14,
+          color: '#0f172a',
+          x: 25 + (window.placedTemplateFields.length * 5) % 40,
+          y: 20 + (window.placedTemplateFields.length * 8) % 50
+        };
+        window.placedTemplateFields.push(newPlaced);
+        window.selectedPlacedFieldId = newPlaced.id;
+        if (typeof window.renderPlacedFields === 'function') {
+          window.renderPlacedFields();
+        }
+        if (typeof showToast === 'function') {
+          showToast('เพิ่ม Field manual', 'เพิ่ม "' + finalLabel + '" ลงในเอกสารแล้ว');
+        }
+      }
+
+      // 2. Also register to availableAutoFields list for sidebar access
+      var existingIdx = window.availableAutoFields.findIndex(function(f) { return f.label === finalLabel; });
+      if (existingIdx === -1) {
+        window.availableAutoFields.push({
+          id: 'f-' + Date.now(),
+          topic: finalTopic,
+          label: finalLabel,
+          type: typeVal
+        });
+        if (typeof window.renderSidebarAutoFields === 'function') {
+          window.renderSidebarAutoFields();
+        }
+      }
+
+      // 3. Reset input fields & Close modal immediately
+      if (topicInput) topicInput.value = '';
+      if (labelInput) labelInput.value = '';
+      window.closeManageAutoFieldsModal();
+    };
+
+    window.deleteAutoCustomField = function(fieldId) {
+      var target = window.availableAutoFields.find(function(f) { return f.id === fieldId; });
+      var targetName = target ? target.label : 'Field';
+
+      window.availableAutoFields = window.availableAutoFields.filter(function(f) { return f.id !== fieldId; });
+      if (typeof window.renderSidebarAutoFields === 'function') {
+        window.renderSidebarAutoFields();
+      }
+
+      if (typeof showToast === 'function') {
+        showToast('ลบ Field', 'ลบ "' + targetName + '" เรียบร้อยแล้ว');
+      }
+    };
+
+    window.renderSidebarAutoFields = function() {
+      var container = document.getElementById('tmpl-auto-fields-list');
+      if (!container) return;
+
+      container.innerHTML = '';
+      if (!window.availableAutoFields || window.availableAutoFields.length === 0) {
+        container.innerHTML = '<div style="font-size:12.5px; color:#94a3b8; text-align:center; padding:10px 0;">ไม่มี Field auto</div>';
+        return;
+      }
+
+      window.availableAutoFields.forEach(function(field) {
+        var item = document.createElement('div');
+        item.className = 'tmpl-auto-field-item';
+        item.innerHTML = 
+          '<span class="tmpl-auto-field-name">' + (field.label || '').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>' +
+          '<button type="button" class="btn-add-auto-field" data-field-id="' + field.id + '" data-field-label="' + (field.label || '').replace(/"/g, '&quot;') + '" title="เพิ่ม Field">' +
+            '<i class="fa-solid fa-plus"></i>' +
+          '</button>';
+
+        var addBtn = item.querySelector('.btn-add-auto-field');
+        if (addBtn) {
+          addBtn.addEventListener('click', function() {
+            if (typeof window.addAutoFieldToCanvas === 'function') {
+              window.addAutoFieldToCanvas(field);
+            }
+          });
+        }
+
+        container.appendChild(item);
+      });
+    };
+  </script>
+</body>
+</html>
