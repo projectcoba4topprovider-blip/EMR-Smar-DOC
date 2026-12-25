@@ -1,5 +1,5 @@
 /**
- * EMR TOP - Medical Records & Patient Dataset
+ * EMR Smart DOC - Medical Records & Patient Dataset
  * Realistically populated with Thai patient demographics, vitals, and medical documents
  */
 
@@ -112,7 +112,7 @@ const INITIAL_PATIENTS = [
     },
     documents: [
       { id: "d301", title: "ใบยินยอมรับการผ่าตัด (Consent Form)", type: "consent", createdAt: "08/10/2026 14:10:00", pages: 6, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
-      { id: "d302", title: "ใบสรุปค่ารักษาพยาบาล EMR TOP", type: "billing_sheet", createdAt: "09/10/2026 11:20:15", pages: 10, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" }
+      { id: "d302", title: "ใบสรุปค่ารักษาพยาบาล EMR Smart DOC", type: "billing_sheet", createdAt: "09/10/2026 11:20:15", pages: 10, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" }
     ]
   },
   {

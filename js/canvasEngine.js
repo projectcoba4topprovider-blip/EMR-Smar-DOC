@@ -1,5 +1,5 @@
 /**
- * EMR TOP - Medical Document Annotation & Drawing Engine
+ * EMR Smart DOC - Medical Document Annotation & Drawing Engine
  * Handles high-resolution smooth drawing, doctor signatures, text notes, and stamp placement
  */
 
@@ -219,7 +219,7 @@ class AnnotationCanvasEngine {
     this.ctx.fillStyle = '#0044cc';
     this.ctx.font = 'bold 10px Sarabun, sans-serif';
     this.ctx.textAlign = 'center';
-    this.ctx.fillText('EMR TOP CLINICAL SYSTEM', 0, -14);
+    this.ctx.fillText('EMR Smart DOC CLINICAL SYSTEM', 0, -14);
 
     this.ctx.font = 'bold 16px Prompt, sans-serif';
     this.ctx.fillText('แพทย์ตรวจแล้ว ✓', 0, 8);

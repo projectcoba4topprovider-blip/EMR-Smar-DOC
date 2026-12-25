@@ -1,5 +1,5 @@
 /**
- * EMR TOP - Main Application Controller
+ * EMR Smart DOC - Main Application Controller
  * Handles Screen Transitions, Patient Cards, Document Grid, Modals, and Doctor Signatures
  */
 
@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try { setupSettingsTemplates(); } catch (e) { console.error('setupSettingsTemplates error:', e); }
     try { setupCreateTemplateView(); } catch (e) { console.error('setupCreateTemplateView error:', e); }
     try { setupUserProfile(); } catch (e) { console.error('setupUserProfile error:', e); }
-    console.log('EMR TOP: App initialized successfully');
+    console.log('EMR Smart DOC: App initialized successfully');
   }
 
   // Live Digital Clock
@@ -492,7 +492,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (badgeTh) badgeTh.textContent = 'ใบสั่งยาและแผนการรักษา';
       if (badgeEn) badgeEn.textContent = "Doctor's Prescription Order";
       if (badgeOrig) badgeOrig.textContent = `แผนก: ${doc.department || 'OPD'}`;
-      if (supplierVal) supplierVal.textContent = 'กลุ่มงานเภสัชกรรม ศูนย์การแพทย์เฉพาะทาง EMR TOP';
+      if (supplierVal) supplierVal.textContent = 'กลุ่มงานเภสัชกรรม ศูนย์การแพทย์เฉพาะทาง EMR Smart DOC';
       if (dateVal) dateVal.textContent = doc.date || '10/10/2569';
       if (contactVal) contactVal.textContent = `${doc.patientName} (HN: ${doc.hn})`;
       if (paymentVal) paymentVal.textContent = 'สิทธิประกันสุขภาพถ้วนหน้า / สิทธิสวัสดิการข้าราชการ';
@@ -4071,7 +4071,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const profile = getUserProfile();
         if (loginUserInp) loginUserInp.value = profile.license || 'ว.45892';
         loginOverlay.style.display = 'flex';
-        showToast('ออกจากระบบ', 'คุณได้ออกจากระบบ EMR TOP เรียบร้อยแล้ว');
+        showToast('ออกจากระบบ', 'คุณได้ออกจากระบบ EMR Smart DOC เรียบร้อยแล้ว');
       });
     }
 
