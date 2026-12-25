@@ -44,8 +44,16 @@ class AnnotationCanvasEngine {
   }
 
   resizeCanvas() {
-    const rect = this.container.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
+    const logicalW = this.container.offsetWidth;
+    const logicalH = this.container.offsetHeight;
+    if (logicalW === 0 || logicalH === 0) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    const targetW = Math.round(logicalW * dpr);
+    const targetH = Math.round(logicalH * dpr);
+
+    // Skip if already matched to prevent unnecessary redraw/blur
+    if (this.canvas.width === targetW && this.canvas.height === targetH) return;
 
     // Save previous drawing if exists
     let tempCanvas = null;
@@ -56,24 +64,27 @@ class AnnotationCanvasEngine {
       tempCanvas.getContext('2d').drawImage(this.canvas, 0, 0);
     }
 
-    const dpr = window.devicePixelRatio || 1;
-    this.canvas.width = rect.width * dpr;
-    this.canvas.height = rect.height * dpr;
-    this.canvas.style.width = `${rect.width}px`;
-    this.canvas.style.height = `${rect.height}px`;
+    this.canvas.width = targetW;
+    this.canvas.height = targetH;
+    this.canvas.style.width = `${logicalW}px`;
+    this.canvas.style.height = `${logicalH}px`;
 
-    this.ctx.scale(dpr, dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     if (tempCanvas) {
-      this.ctx.drawImage(tempCanvas, 0, 0, rect.width, rect.height);
+      this.ctx.drawImage(tempCanvas, 0, 0, logicalW, logicalH);
     }
   }
 
   getCoordinates(e) {
     const rect = this.canvas.getBoundingClientRect();
+    const logicalW = this.canvas.offsetWidth || rect.width || 1;
+    const logicalH = this.canvas.offsetHeight || rect.height || 1;
+    const scaleX = rect.width ? (logicalW / rect.width) : 1;
+    const scaleY = rect.height ? (logicalH / rect.height) : 1;
     return {
-      x: (e.clientX - rect.left) / this.zoomScale,
-      y: (e.clientY - rect.top) / this.zoomScale
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
     };
   }
 
@@ -110,7 +121,11 @@ class AnnotationCanvasEngine {
     const pos = this.getCoordinates(e);
 
     if (this.currentTool === 'text') {
-      this.promptAndAddText(pos.x, pos.y);
+      if (typeof window.openDocTextModal === 'function') {
+        window.openDocTextModal(pos.x, pos.y);
+      } else {
+        this.promptAndAddText(pos.x, pos.y);
+      }
       return;
     }
 
@@ -157,6 +172,11 @@ class AnnotationCanvasEngine {
 
   handlePointerUp(e) {
     if (!this.isDrawing) return;
+    if (this.points.length <= 2 && this.points[0]) {
+      const p = this.points[0];
+      this.ctx.lineTo(p.x + 0.1, p.y + 0.1);
+      this.ctx.stroke();
+    }
     this.isDrawing = false;
     this.ctx.closePath();
     this.ctx.globalCompositeOperation = 'source-over';

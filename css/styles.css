@@ -43,6 +43,12 @@
   
   --font-thai: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Unified Responsive Layout Spacing Tokens */
+  --page-px: 20px;
+  --page-py: 16px;
+  --section-gap: 16px;
+  --card-pad: 16px 20px;
 }
 
 /* Reset & Base */
@@ -64,12 +70,27 @@ body {
   overflow-x: hidden;
 }
 
-/* Outer Container - Responsive Web App Container */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary-teal);
+  outline-offset: 2px;
+}
+
+/* Outer Container - Full-Width Responsive Web App Container */
 .app-container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 100%;
   min-height: 100vh;
-  margin: 0 auto;
+  margin: 0;
   background-color: var(--bg-page);
   display: flex;
   flex-direction: column;
@@ -171,8 +192,16 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-left: 12px;
+  padding: 5px 10px 5px 12px;
   border-left: 1px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+  user-select: none;
+}
+
+.header-doctor-profile:hover {
+  background-color: #f8fafc;
 }
 
 .doctor-avatar-circle {
@@ -186,6 +215,21 @@ body {
   justify-content: center;
   font-size: 15px;
   border: 1.5px solid #bae6fd;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.header-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.header-profile-chevron {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-left: 2px;
 }
 
 .doctor-text-info {
@@ -237,11 +281,14 @@ body {
 /* ================= MAIN CONTENT APP VIEWS ================= */
 .main-content {
   flex: 1;
-  padding-bottom: 95px; /* space for dock */
+  padding-bottom: 96px; /* space for floating dock */
 }
 
 .app-view {
   display: none;
+  padding: var(--page-py) var(--page-px) 24px var(--page-px);
+  width: 100%;
+  box-sizing: border-box;
   animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -255,11 +302,33 @@ body {
 }
 
 /* ================= VIEW 1: PATIENTS LIST (SCREEN 1) ================= */
+.home-top-card {
+  margin: 0 0 var(--section-gap) 0;
+  background-color: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: var(--card-pad);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+}
+
+.home-top-card .top-brand-bar {
+  padding: 0 0 12px 0;
+}
+
+.home-top-card .search-filter-card {
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+}
+
 .top-brand-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px 10px 20px;
+  padding: 0 0 14px 0;
 }
 
 .brand-left {
@@ -294,10 +363,10 @@ body {
 
 /* Search & Filter Card (Screen 1 & 2) */
 .search-filter-card {
-  margin: 0 16px 14px 16px;
+  margin: 0 0 var(--section-gap) 0;
   background-color: #ffffff;
   border-radius: var(--radius-lg);
-  padding: 12px 14px;
+  padding: var(--card-pad);
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-color);
 }
@@ -434,9 +503,9 @@ body {
 /* Patients Grid Layout (Screenshot 1: 2 columns in tablet) */
 .patients-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-  padding: 0 16px 20px 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-gap);
+  padding: 0;
 }
 
 /* Patient Card (Screenshot 1) */
@@ -569,32 +638,35 @@ body {
 .patient-card-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 10px;
 }
 
 .btn-card-forward,
 .btn-card-view {
-  height: 36px;
+  min-height: 38px;
+  padding: 6px 12px;
   border-radius: 8px;
   font-family: var(--font-thai);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: all 0.16s ease;
 }
 
 .btn-card-forward {
   background-color: #059669;
   color: #ffffff;
-  border: 1px solid #059669;
+  border: 1.5px solid #059669;
+  box-shadow: 0 1px 3px rgba(5, 150, 105, 0.2);
 }
 
 .btn-card-forward:hover {
   background-color: #047857;
+  border-color: #047857;
 }
 
 .btn-card-view {
@@ -607,13 +679,18 @@ body {
   background-color: #ecfdf5;
 }
 
+.btn-card-forward:active,
+.btn-card-view:active {
+  transform: scale(0.98);
+}
+
 
 /* ================= VIEW 2: PATIENT DOCUMENTS HUB (SCREEN 2) ================= */
 .patient-header-banner {
-  margin: 14px 16px 12px 16px;
+  margin: 0 0 var(--section-gap) 0;
   background-color: #ffffff;
   border-radius: var(--radius-lg);
-  padding: 16px 18px 12px 18px;
+  padding: var(--card-pad);
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
 }
@@ -796,10 +873,10 @@ body {
 
 /* Document Search & Filter Card (Screenshot 2) */
 .doc-search-filter-card {
-  margin: 0 16px 14px 16px;
+  margin: 0 0 var(--section-gap) 0;
   background-color: #ffffff;
   border-radius: var(--radius-lg);
-  padding: 12px 14px;
+  padding: var(--card-pad);
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-color);
 }
@@ -817,9 +894,10 @@ body {
 }
 
 .back-pill-btn {
-  background-color: #f1f5f9;
+  background-color: #f8fafc;
   border: 1px solid #cbd5e1;
-  padding: 7px 16px;
+  min-height: 36px;
+  padding: 6px 16px;
   border-radius: 8px;
   font-family: var(--font-thai);
   font-size: 13.5px;
@@ -828,14 +906,20 @@ body {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   box-shadow: var(--shadow-sm);
-  transition: all 0.15s;
+  transition: all 0.16s ease;
   flex-shrink: 0;
 }
 
 .back-pill-btn:hover {
   background-color: #e2e8f0;
+  border-color: #94a3b8;
+}
+
+.back-pill-btn:active {
+  transform: scale(0.98);
 }
 
 .doc-filter-inputs {
@@ -863,7 +947,7 @@ body {
 
 .doc-date-box input,
 .doc-type-box select {
-  height: 36px;
+  height: 38px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   padding: 0 30px 0 10px;
@@ -884,7 +968,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 0 16px 12px 16px;
+  margin: 0 0 12px 0;
+  gap: 12px;
 }
 
 .doc-header-title-left {
@@ -905,7 +990,7 @@ body {
   color: #0284c7;
   font-size: 12px;
   font-weight: 700;
-  padding: 2px 8px;
+  padding: 2px 10px;
   border-radius: var(--radius-full);
 }
 
@@ -918,45 +1003,61 @@ body {
 .sort-docs-btn {
   background-color: #ffffff;
   border: 1px solid #cbd5e1;
-  padding: 6px 12px;
+  min-height: 36px;
+  padding: 6px 14px;
   border-radius: 8px;
   font-family: var(--font-thai);
   font-size: 13px;
   font-weight: 600;
   color: #334155;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  transition: all 0.16s ease;
+}
+
+.sort-docs-btn:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
 }
 
 .create-new-doc-btn {
   background-color: #059669;
   color: #ffffff;
-  border: none;
-  padding: 7px 14px;
+  border: 1.5px solid #059669;
+  min-height: 36px;
+  padding: 6px 14px;
   border-radius: 8px;
   font-family: var(--font-thai);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  box-shadow: 0 2px 4px rgba(5,150,105,0.25);
-  transition: all 0.15s;
+  box-shadow: 0 2px 4px rgba(5,150,105,0.2);
+  transition: all 0.16s ease;
 }
 
 .create-new-doc-btn:hover {
   background-color: #047857;
+  border-color: #047857;
 }
 
-/* Documents Grid (Screenshot 2: 3 columns in tablet) */
+.sort-docs-btn:active,
+.create-new-doc-btn:active {
+  transform: scale(0.98);
+}
+
+/* Documents Grid (Screenshot 2: 3 columns in tablet/desktop) */
 .documents-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  padding: 0 16px 20px 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--section-gap);
+  padding: 0;
 }
 
 /* Document Item Card (Screenshot 2) */
@@ -1651,14 +1752,49 @@ body {
   box-shadow: 0 2px 6px rgba(0,0,0,0.15);
 }
 
-/* Document Stage & Authentic Sheet Layout (Screenshot 3) */
+/* Document Stage & Authentic Sheet Layout (Screenshot 3 & User Feedback: Scroll only in grey area) */
+#view-doc-editor.active {
+  display: flex !important;
+  flex-direction: column !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  overflow: hidden !important;
+  z-index: 1000 !important;
+  background-color: #788796 !important;
+}
+
+#view-doc-editor .doc-viewer-preview-controls,
+#view-doc-editor .doc-viewer-edit-controls {
+  flex-shrink: 0 !important;
+  width: 100% !important;
+  background-color: #ffffff !important;
+  z-index: 50 !important;
+  position: static !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+}
+
 .document-stage-wrapper {
-  background-color: #64748b;
-  padding: 24px 16px;
-  min-height: calc(100vh - 170px);
-  display: flex;
-  justify-content: center;
-  overflow-y: auto;
+  background-color: #788796 !important;
+  padding: 24px 16px 64px 16px !important;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  display: block !important;
+  overflow-y: auto !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.doc-pages-zoom-sizer {
+  margin: 0 auto;
+  position: relative;
+  width: 794px;
 }
 
 .document-pages-container {
@@ -1666,25 +1802,45 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 24px;
-  width: 100%;
-  max-width: 860px;
+  width: 794px;
+  transform-origin: top left;
 }
 
 .medical-sheet-page {
-  width: 100%;
+  width: 794px;
+  max-width: 100%;
+  height: 1123px;
+  min-height: 1123px;
   background-color: #ffffff;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
   position: relative;
-  min-height: 1120px;
-  border: 1px solid #000000;
+  border: 1px solid #cbd5e1;
+  border-radius: 2px;
+  overflow: hidden;
   user-select: text;
+  box-sizing: border-box;
+}
+
+.a4-document-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: #ffffff;
+  display: block;
+  pointer-events: none;
 }
 
 .page-divider-label {
-  color: #e2e8f0;
-  font-size: 12px;
+  color: #f8fafc;
+  background-color: rgba(15, 23, 42, 0.65);
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
+  padding: 4px 16px;
+  border-radius: 20px;
+  backdrop-filter: blur(4px);
+  margin: 4px 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .annotation-canvas {
@@ -1695,6 +1851,7 @@ body {
   height: 100%;
   z-index: 20;
   cursor: crosshair;
+  touch-action: none;
 }
 
 /* Form Sheet Content Layout (Exact Replica of Screenshot 3) */
@@ -1765,10 +1922,8 @@ body {
 
 .doctor-prepared-box {
   padding: 4px;
-  border: 1px dashed #cbd5e1;
-  background-color: #f8fafc;
-  border-radius: 4px;
-  margin-top: 4px;
+  background-color: transparent;
+  min-height: 36px;
 }
 
 /* Sheet Table (Screenshot 3) */
@@ -1812,7 +1967,7 @@ body {
 }
 
 .clinical-sheet-table tr.empty-row td {
-  height: 28px;
+  height: 38px;
 }
 
 .text-center { text-align: center; }
@@ -2128,11 +2283,11 @@ body {
 
 .pharmacy-filter-box {
   background: #ffffff;
-  border-radius: 14px;
-  padding: 16px 20px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  margin-bottom: 18px;
+  border-radius: var(--radius-lg);
+  padding: var(--card-pad);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  margin: 0 0 var(--section-gap) 0;
 }
 
 .ph-search-box {
@@ -2304,8 +2459,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
-  padding: 0 4px;
+  margin: 0 0 12px 0;
+  padding: 0;
+  gap: 12px;
 }
 
 .ph-summary-left {
@@ -2315,7 +2471,7 @@ body {
 }
 
 .ph-summary-heading {
-  font-size: 16.5px;
+  font-size: 16px;
   font-weight: 700;
   color: #0f172a;
   margin: 0;
@@ -2324,49 +2480,47 @@ body {
 .ph-count-badge {
   background: #e0f2fe;
   color: #0284c7;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
   padding: 2px 10px;
   border-radius: 9999px;
   border: 1px solid #bae6fd;
 }
 
 .ph-sort-btn {
-  background: none;
-  border: none;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
   color: #334155;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
   font-family: inherit;
-  transition: background 0.15s;
+  transition: all 0.16s ease;
 }
 
 .ph-sort-btn:hover {
-  background: #e2e8f0;
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.ph-sort-btn:active {
+  transform: scale(0.98);
 }
 
 /* Pharmacy Grid (2 Columns) */
 .pharmacy-grid-container {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 80px;
-}
-
-@media (max-width: 768px) {
-  .ph-meta-filter-row {
-    flex-direction: column;
-    gap: 10px;
-  }
-  .pharmacy-grid-container {
-    grid-template-columns: 1fr;
-  }
+  gap: var(--section-gap);
+  margin: 0;
+  padding: 0;
 }
 
 /* Pharmacy Card Component */
@@ -2617,18 +2771,18 @@ body {
    =================================================================== */
 
 #view-history {
-  padding: 16px 16px 100px 16px;
+  padding: var(--page-py) var(--page-px) 24px var(--page-px);
   width: 100%;
   box-sizing: border-box;
 }
 
 .archive-search-card {
   background: #ffffff;
-  border-radius: 14px;
-  padding: 16px 20px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  margin-bottom: 16px;
+  border-radius: var(--radius-lg);
+  padding: var(--card-pad);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--section-gap);
 }
 
 .archive-search-header {
@@ -2806,17 +2960,19 @@ body {
 .btn-archive-sort {
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  border-radius: 8px;
   color: #334155;
   font-size: 13px;
-  font-weight: 500;
-  padding: 6px 12px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 6px 14px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   cursor: pointer;
   font-family: inherit;
-  transition: all 0.15s ease;
+  transition: all 0.16s ease;
 }
 
 .btn-archive-sort:hover {
@@ -2825,24 +2981,32 @@ body {
 }
 
 .btn-archive-create-trigger {
-  background: #00c07f;
+  background: #059669;
   color: #ffffff;
-  border: none;
-  border-radius: 6px;
+  border: 1.5px solid #059669;
+  border-radius: 8px;
+  min-height: 36px;
   padding: 6px 14px;
   font-size: 13px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   cursor: pointer;
   font-family: inherit;
-  transition: background 0.15s ease;
-  box-shadow: 0 1px 2px rgba(0, 192, 127, 0.2);
+  transition: all 0.16s ease;
+  box-shadow: 0 2px 4px rgba(5, 150, 105, 0.2);
 }
 
 .btn-archive-create-trigger:hover {
-  background: #00a86b;
+  background: #047857;
+  border-color: #047857;
+}
+
+.btn-archive-sort:active,
+.btn-archive-create-trigger:active {
+  transform: scale(0.98);
 }
 
 /* Requests List (Screenshot 2) */
@@ -2850,7 +3014,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: 80px;
+  margin-bottom: 0;
 }
 
 .archive-request-card {
@@ -2902,11 +3066,11 @@ body {
 /* State C: Create New Request Form (Screenshot 1) */
 .archive-create-card {
   background: #ffffff;
-  border-radius: 14px;
-  border: 1px solid #e2e8f0;
-  padding: 20px 22px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  margin-bottom: 80px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  padding: var(--card-pad);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 0;
 }
 
 .archive-form-group {
@@ -3238,7 +3402,8 @@ body {
   display: flex;
   align-items: center;
   gap: 16px;
-  background: rgba(15, 23, 42, 0.6);
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
   padding: 16px;
   border-radius: 12px;
   margin-bottom: 16px;
@@ -3255,9 +3420,9 @@ body {
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  border: 2.5px solid #00d27a;
+  border: 2.5px solid #059669;
   object-fit: cover;
-  box-shadow: 0 0 12px rgba(0, 210, 122, 0.4);
+  box-shadow: 0 2px 10px rgba(5, 150, 105, 0.2);
 }
 
 .online-indicator-dot {
@@ -3267,55 +3432,61 @@ body {
   width: 14px;
   height: 14px;
   background: #10b981;
-  border: 2px solid #0f172a;
+  border: 2px solid #ffffff;
   border-radius: 50%;
 }
 
 .profile-hero-text h3 {
   margin: 0 0 4px 0;
+  font-family: var(--font-heading);
   font-size: 16px;
-  color: #f1f5f9;
+  font-weight: 700;
+  color: #0f172a;
 }
 
 .profile-hero-text .role-tag {
-  margin: 0 0 4px 0;
+  margin: 0 0 3px 0;
   font-size: 13px;
-  color: #38bdf8;
-  font-weight: 500;
+  color: #0284c7;
+  font-weight: 600;
 }
 
 .profile-hero-text .dept-tag {
   margin: 0;
-  font-size: 12px;
-  color: #94a3b8;
+  font-size: 12.5px;
+  color: #64748b;
 }
 
 .profile-info-grid {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .prof-info-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 14px;
-  background: rgba(15, 23, 42, 0.4);
-  border-radius: 8px;
-  font-size: 13px;
+  gap: 12px;
+  padding: 11px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 13.5px;
 }
 
 .prof-label {
-  color: #94a3b8;
+  color: #64748b;
+  font-weight: 500;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
 .prof-val {
-  font-weight: 500;
-  color: #f1f5f9;
+  font-weight: 600;
+  color: #0f172a;
+  text-align: right;
 }
 
 /* ================= MODALS & POPUPS ================= */
@@ -3697,110 +3868,9 @@ body {
 .text-purple { color: #8b5cf6; }
 .mt-4 { margin-top: 14px; }
 
-/* Responsive Media Queries for Mobile & Tablets */
-@media (max-width: 900px) {
-  .documents-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .vitals-metric-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .app-top-nav {
-    padding: 0 14px;
-    height: 54px;
-  }
-  .header-doctor-profile .doctor-text-info {
-    display: none;
-  }
-  .filter-controls-row {
-    grid-template-columns: 1fr;
-  }
-  .doc-sub-filter-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .doc-filter-inputs {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .doc-list-action-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .doc-header-actions-right {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .patients-grid {
-    grid-template-columns: 1fr;
-    padding: 0 12px 20px 12px;
-  }
-  .documents-grid {
-    grid-template-columns: 1fr;
-    padding: 0 12px 20px 12px;
-  }
-  #view-history {
-    padding: 12px 12px 100px 12px;
-  }
-  .vitals-metric-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .patient-banner-footer {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-  .sheet-section-box {
-    grid-template-columns: 1fr;
-  }
-  .sheet-totals-box {
-    grid-template-columns: 1fr;
-  }
-  .sheet-signatures-box {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  .editor-toolbar-bar {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .toolbar-center {
-    order: 3;
-    width: 100%;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-  .dock-container {
-    padding: 4px 6px;
-    gap: 6px;
-    height: 52px;
-  }
-  .dock-item {
-    padding: 6px 8px;
-    font-size: 13px;
-    height: 38px;
-  }
-  .dock-item.active {
-    padding: 6px 14px 6px 12px;
-  }
-  .dock-item.active .dock-label {
-    max-width: 120px;
-    margin-left: 6px;
-    font-size: 13.5px;
-  }
-  .dock-avatar-ring {
-    width: 38px;
-    height: 38px;
-  }
-}
-
 /* ================= VIEW 6: SETTINGS (TEMPLATE & FORM SET MANAGEMENT) ================= */
 #view-settings {
-  padding: 16px 16px 100px 16px;
+  padding: var(--page-py) var(--page-px) 24px var(--page-px);
   width: 100%;
   box-sizing: border-box;
 }
@@ -3815,11 +3885,11 @@ body {
 /* Top Card: Header + Search + Pills (Matches .archive-search-card & .pharmacy-filter-box) */
 .settings-top-card {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 16px 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  margin-bottom: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--card-pad);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--section-gap);
 }
 
 .settings-header-line {
@@ -3967,15 +4037,16 @@ body {
 
 /* List Content Area */
 .settings-content-area {
-  margin-top: 22px;
+  margin-top: 0;
 }
 
 .settings-list-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
-  padding: 0 2px;
+  margin-bottom: 12px;
+  padding: 0;
+  gap: 12px;
 }
 
 .settings-list-title-wrap {
@@ -4130,41 +4201,11 @@ body {
   font-weight: 500;
 }
 
-@media (max-width: 640px) {
-  #view-settings {
-    padding: 12px 12px 100px 12px;
-  }
-  .settings-top-card {
-    padding: 14px 16px;
-  }
-  .settings-pills-row {
-    gap: 8px;
-  }
-  .settings-pill-dept,
-  .settings-pill-type {
-    padding: 5px 14px;
-    font-size: 13px;
-  }
-  .settings-list-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .settings-btn-create {
-    width: 100%;
-    justify-content: center;
-  }
-  .settings-item-card {
-    padding: 12px 14px;
-    border-radius: 12px;
-  }
-}
-
 /* ===================================================================
    VIEW 7: CREATE TEMPLATE (สร้าง Template ใหม่ พร้อม Collapsible Sidebar)
    =================================================================== */
 #view-create-template {
-  padding: 16px 16px 100px 16px;
+  padding: var(--page-py) var(--page-px) 24px var(--page-px);
   width: 100%;
   box-sizing: border-box;
 }
@@ -4184,6 +4225,7 @@ body {
 }
 
 .btn-tmpl-action {
+  min-height: 38px;
   padding: 7px 18px;
   border-radius: 8px;
   font-size: 14px;
@@ -4191,6 +4233,7 @@ body {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   transition: all 0.18s ease;
   font-family: inherit;
@@ -4210,27 +4253,27 @@ body {
 }
 
 .btn-tmpl-save {
-  background: #00b875;
-  border: 1.5px solid #00b875;
+  background: #059669;
+  border: 1.5px solid #059669;
   color: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 184, 117, 0.2);
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.2);
 }
 
 .btn-tmpl-save:hover {
-  background: #00a569;
-  border-color: #00a569;
+  background: #047857;
+  border-color: #047857;
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(0, 184, 117, 0.3);
+  box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);
 }
 
 /* Top Configuration Card */
 .tmpl-config-card {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 18px 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  margin-bottom: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--card-pad);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--section-gap);
 }
 
 .tmpl-type-row {
@@ -5032,25 +5075,6 @@ body {
   transform: scale(1.18);
 }
 
-@media (max-width: 768px) {
-  #view-create-template {
-    padding: 12px 12px 100px 12px;
-  }
-  .tmpl-type-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-  .tmpl-sidebar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    height: 100%;
-    z-index: 25;
-  }
-}
-
 /* ================= MODAL: MANAGE AUTO FIELDS (เพิ่มช่องกรอกข้อมูล) ================= */
 .modal-manage-fields-card {
   max-width: 440px;
@@ -5612,5 +5636,1625 @@ body {
 .btn-formset-cancel:active {
   transform: scale(0.99);
 }
+
+/* ================= FORWARD DOCUMENT MODAL (MATCHING SCREENSHOT) ================= */
+.modal-forward-card {
+  max-width: 520px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+  border: 1px solid #e2e8f0;
+}
+
+.forward-modal-header {
+  padding: 16px 22px 14px 22px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.forward-modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+}
+
+.forward-modal-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  color: #0f172a;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: opacity 0.15s, background-color 0.15s;
+}
+
+.forward-modal-close-btn:hover {
+  opacity: 0.7;
+  background-color: #f1f5f9;
+}
+
+.forward-modal-body {
+  padding: 18px 22px;
+}
+
+.forward-rooms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.forward-room-item {
+  width: 100%;
+  height: 42px;
+  padding: 9px 16px;
+  background-color: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #334155;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.forward-room-item:hover {
+  border-color: #cbd5e1;
+  background-color: #f8fafc;
+}
+
+.forward-room-item.selected {
+  border-color: #00b875;
+  background-color: #f0fdf4;
+  color: #00b875;
+  font-weight: 600;
+  box-shadow: 0 0 0 1px #00b875;
+}
+
+.forward-modal-footer {
+  padding: 16px 22px 20px 22px;
+  display: flex;
+  gap: 14px;
+  border-top: none;
+}
+
+.btn-forward-cancel {
+  flex: 1;
+  height: 42px;
+  background: #ffffff;
+  border: 1.5px solid #d9534f;
+  color: #d9534f;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.18s ease;
+}
+
+.btn-forward-cancel:hover {
+  background: #fff5f5;
+  border-color: #c9302c;
+  color: #c9302c;
+}
+
+.btn-forward-submit {
+  flex: 1;
+  height: 42px;
+  background: #00b875;
+  border: none;
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.18s ease;
+}
+
+.btn-forward-submit:hover {
+  background: #00a569;
+  box-shadow: 0 4px 12px rgba(0, 184, 117, 0.25);
+}
+
+.btn-forward-submit:active,
+.btn-forward-cancel:active {
+  transform: scale(0.99);
+}
+
+/* ================= Modal Create New Document (สร้างเอกสารใหม่ - ตรงตามรูปภาพ) ================= */
+.modal-new-doc-card {
+  max-width: 540px !important;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+  padding: 0;
+}
+
+.new-doc-modal-header {
+  padding: 16px 22px 14px 22px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.new-doc-modal-title {
+  font-family: 'Prompt', var(--font-thai), sans-serif;
+  font-size: 17.5px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0;
+}
+
+.new-doc-modal-close {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  color: #0f172a;
+  cursor: pointer;
+  padding: 0 4px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.new-doc-modal-close:hover {
+  color: #ef4444;
+  transform: scale(1.1);
+}
+
+.new-doc-modal-body {
+  padding: 20px 22px 24px 22px;
+}
+
+.new-doc-section-head {
+  font-family: 'Prompt', var(--font-thai), sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 10px;
+}
+
+.new-doc-section-head.new-doc-section-head-single {
+  margin-top: 22px;
+}
+
+.new-doc-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.new-doc-card-row {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  user-select: none;
+}
+
+.new-doc-card-row:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.new-doc-card-row:active {
+  transform: translateY(0);
+}
+
+.new-doc-row-title {
+  font-family: 'Prompt', var(--font-thai), sans-serif;
+  font-size: 15px;
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.new-doc-pill-badge {
+  border-radius: 9999px;
+  padding: 4px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: 'Prompt', var(--font-thai), sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.1px;
+}
+
+.new-doc-pill-badge.badge-blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.new-doc-pill-badge.badge-green {
+  background: #e6f9f3;
+  color: #059669;
+}
+
+/* ================= Modal Edit Document Text (พิมพ์ข้อความ / หมายเหตุทางการแพทย์) ================= */
+.modal-doc-text-card {
+  max-width: 520px !important;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.doc-text-modal-header {
+  padding: 18px 22px 14px 22px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.doc-text-modal-body {
+  padding: 20px 22px 16px 22px;
+}
+
+.doc-text-style-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.modal-stepper-box {
+  display: flex;
+  align-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  height: 42px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.modal-step-btn {
+  width: 40px;
+  height: 100%;
+  border: none;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: background 0.15s ease;
+}
+
+.modal-step-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.modal-step-val {
+  flex: 1;
+  text-align: center;
+  font-family: 'Prompt', var(--font-thai), sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.modal-color-swatches {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.modal-swatch:hover {
+  transform: scale(1.15);
+}
+
+.modal-swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px #2563eb, 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.doc-text-live-preview-box {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.preview-box-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  width: 100%;
+  text-align: left;
+}
+
+.preview-field-render {
+  background-color: #f1f3f5;
+  border-radius: 12px;
+  padding: 10px 22px;
+  min-width: 180px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: all 0.2s ease;
+}
+
+.doc-text-modal-footer {
+  padding: 14px 22px 18px 22px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ================= Document Text Boxes Overlay in Document View ================= */
+.doc-text-boxes-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.doc-text-boxes-overlay .placed-field-auto-box {
+  pointer-events: auto;
+}
+
+/* ================= Placed Document Image Box (รูปภาพบนเอกสาร สามารถย้ายและลบได้) ================= */
+.placed-doc-image-box {
+  position: absolute;
+  pointer-events: auto;
+  user-select: none;
+  cursor: pointer;
+  display: inline-block;
+  line-height: 0;
+  border-radius: 6px;
+  border: 1.5px solid transparent;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  z-index: 22;
+}
+
+.placed-doc-image-box .placed-doc-img-el {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.placed-doc-image-box.selected {
+  border: 1.5px solid rgba(37, 99, 235, 0.45);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+  cursor: grab;
+  z-index: 26;
+}
+
+.placed-doc-image-box.selected:active {
+  cursor: grabbing;
+}
+
+.placed-doc-image-box .field-box-delete-btn,
+.placed-doc-image-box .field-box-move-handle,
+.placed-doc-image-box .image-box-resize-handle {
+  display: none;
+}
+
+.placed-doc-image-box.selected .field-box-delete-btn,
+.placed-doc-image-box.selected .field-box-move-handle,
+.placed-doc-image-box.selected .image-box-resize-handle {
+  display: flex;
+}
+
+.placed-doc-image-box .field-box-delete-btn {
+  width: 28px;
+  height: 28px;
+  top: -12px;
+  right: -12px;
+  font-size: 13px;
+}
+
+.placed-doc-image-box .field-box-move-handle {
+  width: 28px;
+  height: 28px;
+  bottom: -12px;
+  left: -12px;
+  font-size: 13px;
+}
+
+/* Resize Handle (Bottom-Right: Cyan-Blue circle with diagonal arrows for proportional resize) */
+.placed-doc-image-box .image-box-resize-handle {
+  position: absolute;
+  bottom: -12px;
+  right: -12px;
+  width: 28px;
+  height: 28px;
+  background-color: #0284c7;
+  color: #ffffff;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: nwse-resize;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease, background-color 0.15s;
+  z-index: 30;
+  line-height: 1;
+}
+
+.placed-doc-image-box .image-box-resize-handle:hover {
+  background-color: #0369a1;
+  transform: scale(1.18);
+}
+
+/* ==========================================================================
+   COMPREHENSIVE RESPONSIVE DESIGN SYSTEM (ALL DEVICES: DESKTOP, IPAD, PHONE)
+   Unified padding, margin, grid density, and button/touch targets
+   ========================================================================== */
+
+/* 1. TABLETS & IPAD (768px - 1024px) */
+@media (max-width: 1024px) {
+  :root {
+    --page-px: 16px;
+    --page-py: 14px;
+    --section-gap: 14px;
+    --card-pad: 14px 16px;
+  }
+
+  .app-container {
+    max-width: 100%;
+  }
+
+  .app-top-nav {
+    padding: 0 16px;
+    height: 58px;
+  }
+
+  /* View 1: Patients 2 columns on tablet */
+  .patients-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* View 2: Vitals 3x2 grid & Documents 2-3 columns on tablet */
+  .vitals-metric-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .documents-grid {
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  }
+
+  /* View 4: Pharmacy 2 columns on tablet */
+  .pharmacy-grid-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* View 7: Create template editor fits tablet viewport comfortably */
+  .tmpl-editor-container {
+    min-height: 520px;
+    height: calc(100vh - 300px);
+  }
+
+  /* Modals on iPad */
+  .modal-card,
+  .modal-forward-card,
+  .modal-new-doc-card,
+  .modal-pharmacy-card,
+  .modal-formset-card,
+  .modal-doc-text-card {
+    max-width: min(560px, 90vw);
+    max-height: 88vh;
+  }
+}
+
+/* 2. MOBILE & COMPACT DEVICES (<= 767px) */
+@media (max-width: 767px) {
+  :root {
+    --page-px: 12px;
+    --page-py: 12px;
+    --section-gap: 12px;
+    --card-pad: 14px;
+  }
+
+  .main-content {
+    padding-bottom: 88px;
+  }
+
+  /* Top Navigation Bar */
+  .app-top-nav {
+    padding: 0 12px;
+    height: 54px;
+  }
+
+  .nav-left,
+  .nav-right {
+    gap: 10px;
+  }
+
+  .brand-icon-sq {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+  }
+
+  .brand-name {
+    font-size: 15px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .online-pill {
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+
+  .header-doctor-profile {
+    padding-left: 8px;
+  }
+
+  .header-doctor-profile .doctor-text-info {
+    display: none;
+  }
+
+  .doctor-avatar-circle {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+
+  .brand-title {
+    font-size: 18px;
+  }
+
+  /* View 1: Patients List */
+  .filter-controls-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .filter-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+  .patients-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .patient-card {
+    padding: 14px;
+  }
+
+  .patient-card-actions {
+    gap: 8px;
+  }
+
+  .btn-card-forward,
+  .btn-card-view {
+    min-height: 40px;
+    font-size: 13.5px;
+  }
+
+  /* View 2: Patient Documents Hub */
+  .patient-banner-top {
+    gap: 12px;
+  }
+
+  .patient-banner-avatar-wrap {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+  }
+
+  .banner-patient-name {
+    font-size: 16.5px;
+  }
+
+  .vitals-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .vital-card {
+    padding: 8px 10px;
+    min-height: 76px;
+  }
+
+  .vital-value {
+    font-size: 16px;
+  }
+
+  .patient-banner-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .body-metrics {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .doc-sub-filter-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .doc-sub-filter-row .back-pill-btn {
+    align-self: flex-start;
+    min-height: 38px;
+  }
+
+  .doc-filter-inputs {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .doc-date-box,
+  .doc-type-box {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .doc-date-box input,
+  .doc-type-box select {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+  }
+
+  .doc-list-action-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .doc-header-actions-right {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .sort-docs-btn,
+  .create-new-doc-btn {
+    flex: 1;
+    min-height: 40px;
+  }
+
+  .documents-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .btn-doc-view,
+  .btn-doc-icon {
+    height: 38px;
+  }
+
+  /* View 3: Document Viewer & Editor */
+  .editor-header-nav {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .doc-editor-title {
+    font-size: 15px;
+    max-width: 48vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .btn-preview-edit,
+  .btn-editor-cancel,
+  .btn-editor-save {
+    padding: 6px 14px;
+    font-size: 13px;
+    min-height: 36px;
+  }
+
+  .viewer-preview-subnav {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .viewer-preview-subnav .back-pill-btn {
+    padding: 5px 12px;
+    min-height: 34px;
+    font-size: 13px;
+  }
+
+  .viewer-right-pills {
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .page-nav-pill,
+  .zoom-pill-box {
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+
+  .editor-toolbar-bar {
+    padding: 8px 12px;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+
+  .editor-toolbar-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toolbar-left,
+  .toolbar-center,
+  .toolbar-right {
+    flex-shrink: 0;
+  }
+
+  .tool-pill-btn {
+    padding: 6px 12px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .tool-properties-bar {
+    padding: 8px 12px;
+    gap: 14px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .tool-properties-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .document-stage-wrapper {
+    padding: 16px 10px 48px 10px !important;
+  }
+
+  /* View 4: Pharmacy */
+  .ph-meta-filter-row {
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .ph-meta-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+  .ph-pills-row {
+    gap: 10px;
+  }
+
+  .ph-pill-group {
+    gap: 6px;
+  }
+
+  .ph-pill-btn {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 12.5px;
+  }
+
+  .ph-summary-strip {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pharmacy-grid-container {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-ph-eye {
+    width: 40px;
+    height: 38px;
+  }
+
+  .btn-ph-action,
+  .btn-ph-full-view {
+    height: 38px;
+  }
+
+  /* View 5: History / Archive */
+  .archive-search-title {
+    font-size: 16.5px;
+  }
+
+  .archive-empty-container {
+    padding: 64px 16px;
+  }
+
+  .archive-patient-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .archive-requests-action-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .archive-bar-right {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .btn-archive-sort,
+  .btn-archive-create-trigger {
+    flex: 1;
+    min-height: 40px;
+  }
+
+  .req-card-top {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .req-card-dates {
+    gap: 6px 14px;
+  }
+
+  .archive-daterange-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .archive-date-sep {
+    text-align: center;
+  }
+
+  /* View 6: Settings */
+  .settings-pills-row {
+    gap: 8px;
+  }
+
+  .settings-pill-dept,
+  .settings-pill-type {
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+
+  .settings-list-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .settings-btn-create {
+    width: 100%;
+    min-height: 40px;
+    justify-content: center;
+  }
+
+  .settings-item-card {
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .settings-btn-edit {
+    min-height: 36px;
+    padding: 5px 12px;
+  }
+
+  /* View 7: Create Template */
+  .tmpl-top-actions-bar {
+    gap: 8px;
+  }
+
+  .btn-tmpl-action {
+    flex: 1;
+    min-height: 40px;
+  }
+
+  .tmpl-type-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .tmpl-type-select-wrap {
+    min-width: 0;
+  }
+
+  .tmpl-pharmacy-check-wrap {
+    padding-bottom: 0;
+  }
+
+  .tmpl-editor-container {
+    min-height: 540px;
+    height: auto;
+    position: relative;
+  }
+
+  .tmpl-sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100%;
+    z-index: 25;
+    box-shadow: 4px 0 18px rgba(0, 0, 0, 0.25);
+  }
+
+  .tmpl-sidebar.collapsed {
+    width: 44px;
+    box-shadow: none;
+  }
+
+  .tmpl-preview-paper-scroller {
+    padding: 44px 12px 24px 56px;
+  }
+
+  /* Floating Dock on Mobile */
+  .floating-dock-nav {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: calc(100vw - 24px);
+    max-width: 420px;
+  }
+
+  .dock-container {
+    padding: 5px 6px;
+    gap: 4px;
+    height: 54px;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .dock-item {
+    padding: 6px 10px;
+    height: 42px;
+    min-width: 40px;
+    font-size: 13px;
+  }
+
+  .dock-item.active {
+    padding: 6px 14px 6px 12px;
+    flex: 1 1 auto;
+    max-width: 165px;
+  }
+
+  .dock-item.active .dock-label {
+    max-width: 120px;
+    margin-left: 6px;
+    font-size: 13px;
+  }
+
+  .dock-avatar-ring {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Modals on Mobile: Clean Bottom Sheet */
+  .modal-backdrop {
+    padding: 12px 0 0 0;
+    align-items: flex-end;
+  }
+
+  .modal-card,
+  .modal-forward-card,
+  .modal-new-doc-card,
+  .modal-pharmacy-card,
+  .modal-manage-fields-card,
+  .modal-formset-card,
+  .modal-doc-text-card {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90vh;
+    border-radius: 18px 18px 0 0;
+    margin: 0;
+  }
+
+  .modal-header,
+  .forward-modal-header,
+  .new-doc-modal-header,
+  .formset-modal-header,
+  .doc-text-modal-header,
+  .manage-fields-header {
+    padding: 14px 16px;
+  }
+
+  .modal-body,
+  .forward-modal-body,
+  .new-doc-modal-body,
+  .formset-modal-body,
+  .doc-text-modal-body,
+  .manage-fields-body {
+    padding: 14px 16px;
+    max-height: calc(90vh - 130px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-footer,
+  .forward-modal-footer,
+  .formset-modal-footer,
+  .doc-text-modal-footer {
+    padding: 12px 16px max(14px, env(safe-area-inset-bottom)) 16px;
+    gap: 10px;
+  }
+
+  .modal-footer button,
+  .forward-modal-footer button,
+  .formset-modal-footer button,
+  .doc-text-modal-footer button {
+    flex: 1 1 0;
+    min-height: 42px;
+    justify-content: center;
+  }
+
+  .doc-text-style-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .prof-info-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .prof-val {
+    text-align: left;
+  }
+}
+
+/* 3. SMALL PHONES (<= 440px) */
+@media (max-width: 440px) {
+  :root {
+    --page-px: 10px;
+    --page-py: 10px;
+    --section-gap: 10px;
+    --card-pad: 12px;
+  }
+
+  .documents-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .patient-card-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .doc-header-actions-right,
+  .archive-bar-right {
+    flex-direction: column;
+  }
+
+  .dock-container {
+    padding: 4px 5px;
+    gap: 2px;
+  }
+
+  .dock-item {
+    padding: 6px 8px;
+  }
+
+  .dock-item.active {
+    padding: 6px 10px;
+  }
+
+  .dock-item.active .dock-label {
+    font-size: 12px;
+    max-width: 96px;
+    text-overflow: ellipsis;
+  }
+
+  .modal-footer {
+    flex-direction: column;
+  }
+
+  .modal-footer button {
+    width: 100%;
+    flex: none;
+  }
+}
+
+/* 4. WIDE & ULTRAWIDE DESKTOP SCREENS (>= 1440px) */
+@media (min-width: 1440px) {
+  :root {
+    --page-px: 28px;
+    --page-py: 20px;
+    --section-gap: 18px;
+  }
+
+  .app-top-nav {
+    padding: 0 28px;
+  }
+
+  .patients-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .documents-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pharmacy-grid-container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ================= VIEW 8: USER PROFILE & ACCOUNT ================= */
+.profile-page-header-card {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--card-pad);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--section-gap);
+}
+
+.profile-page-grid {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: var(--section-gap);
+  margin-bottom: var(--section-gap);
+  align-items: start;
+}
+
+.profile-summary-card,
+.profile-edit-card,
+.profile-logout-card {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--card-pad);
+  box-shadow: var(--shadow-sm);
+}
+
+.profile-summary-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.profile-avatar-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-large-avatar-wrap {
+  position: relative;
+  width: 116px;
+  height: 116px;
+}
+
+.profile-large-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #059669;
+  box-shadow: 0 6px 20px rgba(5, 150, 105, 0.22);
+}
+
+.profile-status-dot {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+  background-color: #10b981;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+}
+
+.profile-avatar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn-profile-upload {
+  background: #059669;
+  color: #ffffff;
+  border: 1.5px solid #059669;
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+}
+
+.btn-profile-upload:hover {
+  background: #047857;
+  border-color: #047857;
+}
+
+.btn-profile-reset-avatar {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+}
+
+.btn-profile-reset-avatar:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.profile-display-name {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.profile-display-license {
+  font-size: 13.5px;
+  color: #0284c7;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.profile-badges-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.profile-duty-badge,
+.profile-esign-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.profile-duty-badge {
+  background: #ecfdf5;
+  color: #059669;
+  border: 1px solid #a7f3d0;
+}
+
+.profile-duty-badge i {
+  font-size: 8px;
+}
+
+.profile-esign-badge {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+}
+
+.profile-card-section-head {
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.profile-section-title {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.profile-section-sub {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.profile-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.profile-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.btn-profile-cancel {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  min-height: 38px;
+  padding: 7px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+}
+
+.btn-profile-cancel:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.btn-profile-save {
+  background: #059669;
+  color: #ffffff;
+  border: 1.5px solid #059669;
+  border-radius: 8px;
+  min-height: 38px;
+  padding: 7px 20px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22);
+  transition: all 0.16s ease;
+}
+
+.btn-profile-save:hover {
+  background: #047857;
+  border-color: #047857;
+}
+
+.profile-logout-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-color: #fecaca;
+  background: #fffafa;
+}
+
+.logout-title {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.logout-desc {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.btn-user-logout {
+  background: #ffffff;
+  color: #dc2626;
+  border: 1.5px solid #ef4444;
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 8px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  transition: all 0.16s ease;
+}
+
+.btn-user-logout:hover {
+  background: #ef4444;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(239, 68, 68, 0.25);
+}
+
+.dock-avatar-btn.active .dock-avatar-ring {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px #00d27a, 0 0 16px rgba(0, 210, 122, 0.65);
+  transform: scale(1.06);
+}
+
+/* ================= LOGIN SCREEN OVERLAY (AFTER LOGOUT) ================= */
+.login-screen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: linear-gradient(135deg, #0f172a 0%, #0d2b24 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 28px 24px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+  animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.login-brand-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.login-logo-sq {
+  width: 52px;
+  height: 52px;
+  font-size: 24px;
+  border-radius: 14px;
+  margin-bottom: 10px;
+}
+
+.login-brand-title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.login-brand-sub {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.btn-login-submit {
+  width: 100%;
+  min-height: 44px;
+  background: #059669;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+  transition: background-color 0.16s ease;
+}
+
+.btn-login-submit:hover {
+  background: #047857;
+}
+
+@media (max-width: 1024px) {
+  .profile-page-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .header-profile-chevron {
+    display: none;
+  }
+
+  .header-doctor-profile {
+    padding: 4px;
+    border-left: none;
+  }
+
+  .profile-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-form-actions {
+    flex-direction: column;
+  }
+
+  .btn-profile-cancel,
+  .btn-profile-save {
+    width: 100%;
+    justify-content: center;
+    min-height: 42px;
+  }
+
+  .profile-logout-card {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .btn-user-logout {
+    width: 100%;
+    min-height: 42px;
+  }
+}
+
+
+
 
 

@@ -40,9 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const dockSettings = document.getElementById('dock-btn-settings');
   const dockProfile = document.getElementById('dock-btn-profile');
 
-  // Initialize
-  initApp();
-
+  // Initialize (invoked after all state variables are declared below)
   function initApp() {
     try { renderPatientsList(); } catch (e) { console.error('renderPatientsList error:', e); }
     try { setupNavigationEvents(); } catch (e) { console.error('setupNavigationEvents error:', e); }
@@ -55,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try { setupArchiveView(); } catch (e) { console.error('setupArchiveView error:', e); }
     try { setupSettingsTemplates(); } catch (e) { console.error('setupSettingsTemplates error:', e); }
     try { setupCreateTemplateView(); } catch (e) { console.error('setupCreateTemplateView error:', e); }
+    try { setupUserProfile(); } catch (e) { console.error('setupUserProfile error:', e); }
     console.log('EMR TOP: App initialized successfully');
   }
 
@@ -71,8 +70,13 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateTime, 30000);
   }
 
+  let lastNonProfileView = 'view-patients';
+
   // ================= 1. VIEW SWITCHING & ROUTING =================
   function switchView(viewId) {
+    if (viewId === 'view-profile' && currentView && currentView !== 'view-profile') {
+      lastNonProfileView = currentView;
+    }
     document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
     const target = document.getElementById(viewId);
     if (target) {
@@ -82,6 +86,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Update Dock Highlight
       document.querySelectorAll('.dock-item').forEach(btn => btn.classList.remove('active'));
+      if (dockProfile) dockProfile.classList.toggle('active', viewId === 'view-profile');
+
       if (viewId === 'view-patients' || viewId === 'view-patient-docs' || viewId === 'view-doc-editor') {
         if (dockHome) dockHome.classList.add('active');
       } else if (viewId === 'view-pharmacy') {
@@ -93,6 +99,14 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (viewId === 'view-settings' || viewId === 'view-create-template') {
         if (dockSettings) dockSettings.classList.add('active');
         if (viewId === 'view-settings') renderSettingsTemplates();
+      } else if (viewId === 'view-profile') {
+        syncUserProfileUI();
+      }
+
+      // Hide bottom dock when inside doc editor / viewer so stage gets full height
+      const dock = document.getElementById('floating-dock');
+      if (dock) {
+        dock.style.display = (viewId === 'view-doc-editor') ? 'none' : '';
       }
 
       // Initialize canvas engine if entering editor view
@@ -104,15 +118,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function setupNavigationEvents() {
     // Back from docs to patients
-    document.getElementById('btn-back-to-patients').addEventListener('click', () => {
-      switchView('view-patients');
-    });
-
-    // Back/Cancel from editor to docs
-    const backToDocsBtn = document.getElementById('btn-back-to-docs') || document.getElementById('btn-cancel-doc-edit');
-    if (backToDocsBtn) {
-      backToDocsBtn.addEventListener('click', () => {
-        switchView('view-patient-docs');
+    const btnBackToPatients = document.getElementById('btn-back-to-patients');
+    if (btnBackToPatients) {
+      btnBackToPatients.addEventListener('click', () => {
+        switchView('view-patients');
       });
     }
 
@@ -150,14 +159,20 @@ document.addEventListener('DOMContentLoaded', () => {
       dockSettings.addEventListener('click', () => switchView('view-settings'));
     }
 
-    // 5. Dock Profile / Avatar (ข้อมูลแพทย์)
+    // 5. Dock Profile / Avatar & Top-Right Header Profile -> Open View 8 (User Profile)
+    const openProfilePage = () => switchView('view-profile');
+
     if (dockProfile) {
-      dockProfile.addEventListener('click', () => {
-        const modalProf = document.getElementById('modal-doctor-profile');
-        if (modalProf) {
-          modalProf.classList.add('open');
-        } else {
-          showToast('ข้อมูลแพทย์', 'นพ. ธนกฤต วิโรจน์กุล (ว.45892) ประจำแผนกศัลยกรรม');
+      dockProfile.addEventListener('click', openProfilePage);
+    }
+
+    const headerProfileBtn = document.getElementById('header-doctor-profile-btn');
+    if (headerProfileBtn) {
+      headerProfileBtn.addEventListener('click', openProfilePage);
+      headerProfileBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openProfilePage();
         }
       });
     }
@@ -200,16 +215,19 @@ document.addEventListener('DOMContentLoaded', () => {
       return matchQuery && matchLoc;
     });
 
-    // Update stats
-    document.getElementById('stat-total-patients').textContent = filtered.length;
+    // Update stats safely
+    const elPatients = document.getElementById('stat-total-patients');
+    if (elPatients) elPatients.textContent = filtered.length;
     let totalDocs = 0;
     let totalAlerts = 0;
     filtered.forEach(p => {
       totalDocs += (p.documents ? p.documents.length : 0);
       if (p.vitals && p.vitals.o2Alert) totalAlerts++;
     });
-    document.getElementById('stat-total-docs').textContent = totalDocs;
-    document.getElementById('stat-o2-alert').textContent = totalAlerts;
+    const elDocs = document.getElementById('stat-total-docs');
+    if (elDocs) elDocs.textContent = totalDocs;
+    const elAlert = document.getElementById('stat-o2-alert');
+    if (elAlert) elAlert.textContent = totalAlerts;
 
     patientsGrid.innerHTML = '';
 
@@ -504,22 +522,27 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
       }
     } else {
-      // General Patient Document Format (Restore Default)
-      if (badgeTh) badgeTh.textContent = 'ใบสั่งซื้อ / รายการรักษา';
-      if (badgeEn) badgeEn.textContent = 'Purchase Order / Treatment Summary';
+      // General Patient Document Format (Clean Blank Form matching user screenshot)
+      if (badgeTh) badgeTh.textContent = 'ใบสั่งซื้อ';
+      if (badgeEn) badgeEn.textContent = 'Purchase Order';
       if (badgeOrig) badgeOrig.textContent = 'ต้นฉบับ / Original';
-      if (supplierVal) supplierVal.textContent = 'โรงพยาบาลศูนย์การแพทย์เฉพาะทาง EMR TOP (OPD/IPD)';
-      if (dateVal) dateVal.textContent = '09/10/2569';
-      if (contactVal) contactVal.textContent = currentPatient ? `${currentPatient.name} (HN: ${currentPatient.hn})` : 'นายสมศักดิ์ คงกระพันธิ์ (บิดา) 081-234-5678';
-      if (paymentVal) paymentVal.textContent = 'สิทธิประกันสุขภาพถ้วนหน้า / จ่ายตรง';
-      if (projectVal) projectVal.textContent = (doc && doc.title) || 'การผ่าตัดส่องกล้องถุงน้ำดี (Laparoscopic Cholecystectomy)';
-      if (doctorVal) doctorVal.innerHTML = 'นพ. ธนกฤต วิโรจน์กุล (ว.45892)<br>แพทย์เฉพาะทางศัลยศาสตร์ทั่วไป';
+      if (supplierVal) supplierVal.textContent = '';
+      if (dateVal) dateVal.textContent = '';
+      if (contactVal) contactVal.textContent = '';
+      if (paymentVal) paymentVal.textContent = '';
+      if (projectVal) projectVal.textContent = '';
+      if (doctorVal) doctorVal.innerHTML = '';
 
-      if (defaultSheetItemsHTML && itemsBody) {
-        itemsBody.innerHTML = defaultSheetItemsHTML;
+      const stampPreview = document.getElementById('doctor-stamp-preview');
+      if (stampPreview) stampPreview.style.display = 'none';
+
+      if (itemsBody) {
+        itemsBody.innerHTML = Array(12).fill(0).map(() => 
+          `<tr class="empty-row"><td class="text-center"></td><td></td><td class="text-center"></td><td class="text-right"></td><td class="text-right"></td><td class="text-right"></td></tr>`
+        ).join('');
       }
-      if (defaultSheetNotesHTML && notesVal) {
-        notesVal.innerHTML = defaultSheetNotesHTML;
+      if (notesVal) {
+        notesVal.innerHTML = '';
       }
     }
   }
@@ -534,6 +557,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (previewControls) previewControls.style.display = 'block';
       if (editControls) editControls.style.display = 'none';
       if (canvas) canvas.style.pointerEvents = 'none';
+
+      // Deselect any box or image when in preview mode
+      selectedDocBoxId = null;
+      selectedDocImageId = null;
+      renderAllDocPlacedElements();
 
       // ซ่อนปุ่มแก้ไขเฉพาะเมื่อเปิดดูจากเมนูห้องยา
       const btnSwitchToEdit = document.getElementById('btn-switch-to-edit');
@@ -551,12 +579,115 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  let currentDocPage = 1;
+  let currentDocTotalPages = 5;
+  let currentZoom = 100;
+
+  function updateZoom() {
+    const zoomText = document.getElementById('zoom-level-text');
+    const previewZoomText = document.getElementById('preview-zoom-text');
+    if (zoomText) zoomText.textContent = `${currentZoom}%`;
+    if (previewZoomText) previewZoomText.textContent = `${currentZoom}%`;
+
+    const scale = currentZoom / 100;
+    const pages = document.getElementById('doc-pages-container');
+    const sizer = document.getElementById('doc-pages-zoom-sizer');
+
+    if (pages) {
+      pages.style.transform = `scale(${scale})`;
+      pages.style.transformOrigin = 'top left';
+      if (sizer) {
+        const baseW = pages.offsetWidth || 794;
+        const baseH = pages.scrollHeight || 0;
+        sizer.style.width = `${Math.round(baseW * scale)}px`;
+        if (baseH > 0) {
+          sizer.style.height = `${Math.round(baseH * scale)}px`;
+        }
+      }
+    }
+
+    if (canvasEngine) {
+      canvasEngine.zoomScale = scale;
+    }
+  }
+
+  function applyDeviceDefaultZoom() {
+    const stage = document.getElementById('doc-stage-wrapper');
+    const availW = (stage && stage.clientWidth) ? (stage.clientWidth - 24) : (window.innerWidth - 24);
+    if (window.innerWidth <= 480) {
+      currentZoom = Math.max(40, Math.min(60, Math.floor((availW / 794) * 100 / 5) * 5));
+    } else if (window.innerWidth <= 768) {
+      currentZoom = Math.max(55, Math.min(85, Math.floor((availW / 794) * 100 / 5) * 5));
+    } else if (window.innerWidth <= 1024) {
+      currentZoom = Math.max(75, Math.min(95, Math.floor((availW / 794) * 100 / 5) * 5));
+    } else {
+      currentZoom = 100;
+    }
+    updateZoom();
+  }
+
+  function renderDocumentPages(totalPages = 5) {
+    const container = document.getElementById('doc-pages-container');
+    if (!container) return;
+
+    let page1 = document.getElementById('sheet-page-1');
+    if (!page1) {
+      page1 = document.createElement('div');
+      page1.className = 'medical-sheet-page a4-sheet-page';
+      page1.id = 'sheet-page-1';
+      page1.dataset.pageNum = '1';
+      page1.innerHTML = `
+        <img src="images/doc-memo-sample.jpg" class="a4-document-bg-img" alt="บันทึกข้อความ หน้า 1 ของ ${totalPages}">
+        <canvas id="annotation-canvas" class="annotation-canvas"></canvas>
+        <div class="doc-text-boxes-overlay" id="doc-text-boxes-overlay"></div>
+      `;
+      container.appendChild(page1);
+    } else {
+      const img1 = page1.querySelector('.a4-document-bg-img');
+      if (img1) {
+        img1.src = 'images/doc-memo-sample.jpg';
+        img1.alt = `บันทึกข้อความ หน้า 1 ของ ${totalPages}`;
+      }
+    }
+
+    // Remove any page elements other than sheet-page-1
+    const children = Array.from(container.children);
+    children.forEach(child => {
+      if (child.id !== 'sheet-page-1') {
+        child.remove();
+      }
+    });
+
+    // Create pages 2 to totalPages
+    for (let p = 2; p <= totalPages; p++) {
+      const divider = document.createElement('div');
+      divider.className = 'page-divider-label';
+      divider.textContent = `--- หน้า ${p} ของ ${totalPages} ---`;
+      container.appendChild(divider);
+
+      const page = document.createElement('div');
+      page.className = 'medical-sheet-page a4-sheet-page';
+      page.id = `sheet-page-${p}`;
+      page.dataset.pageNum = `${p}`;
+      page.innerHTML = `<img src="images/doc-memo-sample.jpg" class="a4-document-bg-img" alt="บันทึกข้อความ หน้า ${p} ของ ${totalPages}">`;
+      container.appendChild(page);
+    }
+  }
+
   function openDocumentEditor(doc, initialMode = 'preview', originView = 'view-patient-docs') {
     activeDoc = doc;
     viewerOriginView = originView;
 
-    const titleText = doc.title || 'ใบรับรองแพทย์';
-    const totalPages = doc.pages || '1';
+    const titleText = (doc && doc.title) ? doc.title : 'บันทึกข้อความ';
+    const totalPages = (doc && doc.pages) ? parseInt(doc.pages, 10) : 5;
+    currentDocTotalPages = totalPages;
+    currentDocPage = 1;
+
+    // Render A4 multi-page document structure
+    renderDocumentPages(totalPages);
+
+    // Apply smart device-responsive initial zoom (50% mobile, 70% tablet/iPad, 100% desktop)
+    applyDeviceDefaultZoom();
 
     // Update titles and page counts in both bars
     const previewTitle = document.getElementById('preview-doc-title');
@@ -574,8 +705,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (curPageNum) curPageNum.textContent = '1';
     if (curTotalPages) curTotalPages.textContent = totalPages;
 
+    const stageWrapper = document.getElementById('doc-stage-wrapper');
+    if (stageWrapper) {
+      stageWrapper.scrollTop = 0;
+    }
+
     populateSheetData(doc);
     setViewerMode(initialMode);
+
+    // Reset placed text boxes and images for fresh document editing
+    docPlacedBoxes = [];
+    selectedDocBoxId = null;
+    docPlacedImages = [];
+    selectedDocImageId = null;
+    renderAllDocPlacedElements();
+
+    if (canvasEngine) {
+      canvasEngine.clear();
+    }
 
     // ซ่อนปุ่มแก้ไขเฉพาะเมื่อเปิดดูจากเมนูห้องยา
     const btnSwitchToEdit = document.getElementById('btn-switch-to-edit');
@@ -588,6 +735,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     switchView('view-doc-editor');
+    applyDeviceDefaultZoom();
+    requestAnimationFrame(() => updateZoom());
   }
 
   function initEditorCanvas() {
@@ -600,6 +749,473 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       canvasEngine.resizeCanvas();
     }
+  }
+
+  // Placed text boxes & images on document (State for View 3 document editing)
+  let docPlacedBoxes = [];
+  let selectedDocBoxId = null;
+  let docPlacedImages = [];
+  let selectedDocImageId = null;
+  let docTextTargetPos = { x: 45, y: 30 };
+  let modalCurrentSize = 16;
+  let modalCurrentColor = '#0f172a';
+
+  window.openDocTextModal = function(pixelX, pixelY) {
+    const sheet = document.getElementById('sheet-page-1');
+    if (sheet && typeof pixelX === 'number' && typeof pixelY === 'number') {
+      const baseW = sheet.offsetWidth || 794;
+      const baseH = sheet.offsetHeight || 1123;
+      const xPercent = Math.max(5, Math.min(85, (pixelX / baseW) * 100));
+      const yPercent = Math.max(5, Math.min(85, (pixelY / baseH) * 100));
+      docTextTargetPos = { x: xPercent, y: yPercent };
+    } else {
+      docTextTargetPos = { x: 45, y: 30 };
+    }
+
+    const modal = document.getElementById('modal-edit-doc-text');
+    if (modal) {
+      modal.classList.add('open');
+      const valInput = document.getElementById('doc-text-modal-val');
+      if (valInput) {
+        setTimeout(() => { valInput.focus(); valInput.select(); }, 100);
+      }
+      updateModalLivePreview();
+    }
+  };
+
+  function updateModalLivePreview() {
+    const topicInput = document.getElementById('doc-text-modal-topic');
+    const valInput = document.getElementById('doc-text-modal-val');
+    const fontSelect = document.getElementById('doc-text-modal-font');
+    const prevTitle = document.getElementById('preview-field-title');
+    const prevSample = document.getElementById('preview-field-sample');
+
+    const topic = topicInput ? topicInput.value.trim() : '';
+    const val = valInput ? valInput.value.trim() : '';
+    const font = fontSelect ? fontSelect.value : 'Prompt';
+
+    if (prevTitle) {
+      prevTitle.textContent = topic || 'ชื่อ - นามสกุล';
+      prevTitle.style.display = topic ? 'block' : 'none';
+      prevTitle.style.fontSize = `${modalCurrentSize}px`;
+      prevTitle.style.fontFamily = `${font}, Sarabun, sans-serif`;
+      prevTitle.style.color = modalCurrentColor;
+    }
+
+    if (prevSample) {
+      prevSample.textContent = val || 'นาย ทดสอบ ตัวอย่าง';
+      prevSample.style.fontSize = `${Math.max(10, Math.round(modalCurrentSize * 0.9))}px`;
+      prevSample.style.fontFamily = `${font}, Sarabun, sans-serif`;
+      prevSample.style.color = modalCurrentColor;
+    }
+  }
+
+  // Unified Renderer for Placed Text Boxes & Placed Images
+  function renderAllDocPlacedElements() {
+    const overlay = document.getElementById('doc-text-boxes-overlay');
+    if (!overlay) return;
+
+    overlay.innerHTML = '';
+
+    // 1. Render Placed Text Boxes
+    docPlacedBoxes.forEach(box => {
+      const isSelected = (box.id === selectedDocBoxId);
+      const fontSize = box.size || 16;
+      const sampleFontSize = Math.max(10, Math.round(fontSize * 0.9));
+      const fieldColor = box.color || '#0f172a';
+
+      let textColor = fieldColor;
+      if (isSelected) {
+        if (fieldColor === '#0f172a' || fieldColor === '#000000') {
+          textColor = '#ffffff';
+        } else {
+          textColor = fieldColor;
+        }
+      }
+
+      const el = document.createElement('div');
+      el.className = `placed-field-auto-box doc-placed-box ${isSelected ? 'selected' : ''}`;
+      el.style.left = `${box.x}%`;
+      el.style.top = `${box.y}%`;
+      el.dataset.boxId = box.id;
+      el.style.fontFamily = `${box.font || 'Prompt'}, Sarabun, sans-serif`;
+
+      el.style.setProperty('--field-font-size', `${fontSize}px`);
+      el.style.setProperty('--field-sample-size', `${sampleFontSize}px`);
+      el.style.setProperty('--field-color', textColor);
+
+      const hasTopic = Boolean(box.topic && box.topic.trim());
+
+      el.innerHTML = `
+        <!-- Delete Button (Top-Right Red Circle with white X) -->
+        <button type="button" class="field-box-delete-btn" title="ลบข้อความนี้">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- Move Handle (Bottom-Left Light Blue Circle) -->
+        <div class="field-box-move-handle" title="ลากเพื่อย้ายตำแหน่ง">
+          <i class="fa-solid fa-up-down-left-right"></i>
+        </div>
+
+        <!-- Content (Topic + Value) -->
+        <div class="field-box-content">
+          ${hasTopic ? `<div class="field-box-title" style="font-size:${fontSize}px; color:${textColor};">${escapeHtml(box.topic)}</div>` : ''}
+          <div class="field-box-sample" style="font-size:${hasTopic ? sampleFontSize : fontSize}px; color:${textColor}; font-weight:${hasTopic ? 500 : 600};">${escapeHtml(box.val || '')}</div>
+        </div>
+      `;
+
+      // Click to Select
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('.field-box-delete-btn')) return;
+        e.stopPropagation();
+        if (selectedDocBoxId !== box.id) {
+          selectedDocBoxId = box.id;
+          selectedDocImageId = null;
+          renderAllDocPlacedElements();
+          syncToolbarWithSelectedBox(box);
+        }
+      });
+
+      // Click Red X Delete Button
+      const delBtn = el.querySelector('.field-box-delete-btn');
+      if (delBtn) {
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          docPlacedBoxes = docPlacedBoxes.filter(b => b.id !== box.id);
+          if (selectedDocBoxId === box.id) selectedDocBoxId = null;
+          renderAllDocPlacedElements();
+          showToast('ลบข้อความ', 'ลบข้อความเรียบร้อยแล้ว');
+        });
+      }
+
+      // Dragging
+      const moveHandle = el.querySelector('.field-box-move-handle');
+      const startDrag = (e) => {
+        e.stopPropagation();
+        const sheet = document.getElementById('sheet-page-1');
+        if (!sheet) return;
+
+        const rect = sheet.getBoundingClientRect();
+        const startClientX = e.clientX || (e.touches && e.touches[0].clientX);
+        const startClientY = e.clientY || (e.touches && e.touches[0].clientY);
+        const startX = box.x;
+        const startY = box.y;
+
+        const onMouseMove = (ev) => {
+          const clientX = ev.clientX || (ev.touches && ev.touches[0].clientX);
+          const clientY = ev.clientY || (ev.touches && ev.touches[0].clientY);
+          const dxPercent = ((clientX - startClientX) / rect.width) * 100;
+          const dyPercent = ((clientY - startClientY) / rect.height) * 100;
+
+          box.x = Math.max(1, Math.min(88, startX + dxPercent));
+          box.y = Math.max(1, Math.min(92, startY + dyPercent));
+
+          el.style.left = `${box.x}%`;
+          el.style.top = `${box.y}%`;
+        };
+
+        const onMouseUp = () => {
+          window.removeEventListener('mousemove', onMouseMove);
+          window.removeEventListener('mouseup', onMouseUp);
+          window.removeEventListener('touchmove', onMouseMove);
+          window.removeEventListener('touchend', onMouseUp);
+        };
+
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onMouseUp);
+        window.addEventListener('touchmove', onMouseMove, { passive: false });
+        window.addEventListener('touchend', onMouseUp);
+      };
+
+      if (moveHandle) {
+        moveHandle.addEventListener('mousedown', startDrag);
+        moveHandle.addEventListener('touchstart', startDrag, { passive: false });
+      }
+      el.addEventListener('mousedown', (e) => {
+        if (isSelected && !e.target.closest('.field-box-delete-btn')) {
+          startDrag(e);
+        }
+      });
+      el.addEventListener('touchstart', (e) => {
+        if (isSelected && !e.target.closest('.field-box-delete-btn')) {
+          startDrag(e);
+        }
+      }, { passive: false });
+
+      overlay.appendChild(el);
+    });
+
+    // 2. Render Placed Images (รักษาขนาดรูปไม่ผิดเพี้ยนจากเดิม มีปุ่มลบ ปุ่มเลื่อน และปุ่มย่อ/ขยาย)
+    docPlacedImages.forEach(imgItem => {
+      const isSelected = (imgItem.id === selectedDocImageId);
+      const el = document.createElement('div');
+      el.className = `placed-doc-image-box ${isSelected ? 'selected' : ''}`;
+      el.style.left = `${imgItem.x}%`;
+      el.style.top = `${imgItem.y}%`;
+      el.style.width = `${imgItem.width}px`;
+      el.style.height = `${imgItem.height}px`;
+      el.dataset.imgId = imgItem.id;
+
+      el.innerHTML = `
+        <!-- Delete Button (Top-Right Red Circle with white X - Shown when selected) -->
+        <button type="button" class="field-box-delete-btn" title="ลบรูปภาพนี้">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- Move Handle (Bottom-Left Light Blue Circle with 4-way arrow - Shown when selected) -->
+        <div class="field-box-move-handle" title="ลากเพื่อย้ายตำแหน่ง">
+          <i class="fa-solid fa-up-down-left-right"></i>
+        </div>
+
+        <!-- Resize Handle (Bottom-Right Cyan-Blue Circle with diagonal arrow - Shown when selected) -->
+        <div class="image-box-resize-handle" title="คลิกลากเพื่อย่อ / ขยายรูปภาพ">
+          <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+        </div>
+
+        <!-- Image element with strict original aspect ratio -->
+        <img src="${imgItem.src}" class="placed-doc-img-el" alt="Document Attachment">
+      `;
+
+      // Click to Select
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('.field-box-delete-btn') || e.target.closest('.image-box-resize-handle')) return;
+        e.stopPropagation();
+        if (selectedDocImageId !== imgItem.id) {
+          selectedDocImageId = imgItem.id;
+          selectedDocBoxId = null;
+          renderAllDocPlacedElements();
+        }
+      });
+
+      // Click Red X Delete Button
+      const delBtn = el.querySelector('.field-box-delete-btn');
+      if (delBtn) {
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          docPlacedImages = docPlacedImages.filter(item => item.id !== imgItem.id);
+          if (selectedDocImageId === imgItem.id) selectedDocImageId = null;
+          renderAllDocPlacedElements();
+          showToast('ลบรูปภาพ', 'ลบรูปภาพออกจากเอกสารเรียบร้อยแล้ว');
+        });
+      }
+
+      // Dragging (both from handle and image body when selected)
+      const moveHandle = el.querySelector('.field-box-move-handle');
+      const startDrag = (e) => {
+        e.stopPropagation();
+        const sheet = document.getElementById('sheet-page-1');
+        if (!sheet) return;
+
+        const rect = sheet.getBoundingClientRect();
+        const startClientX = e.clientX || (e.touches && e.touches[0].clientX);
+        const startClientY = e.clientY || (e.touches && e.touches[0].clientY);
+        const startX = imgItem.x;
+        const startY = imgItem.y;
+
+        const onMouseMove = (ev) => {
+          const clientX = ev.clientX || (ev.touches && ev.touches[0].clientX);
+          const clientY = ev.clientY || (ev.touches && ev.touches[0].clientY);
+          const dxPercent = ((clientX - startClientX) / rect.width) * 100;
+          const dyPercent = ((clientY - startClientY) / rect.height) * 100;
+
+          imgItem.x = Math.max(1, Math.min(85, startX + dxPercent));
+          imgItem.y = Math.max(1, Math.min(90, startY + dyPercent));
+
+          el.style.left = `${imgItem.x}%`;
+          el.style.top = `${imgItem.y}%`;
+        };
+
+        const onMouseUp = () => {
+          window.removeEventListener('mousemove', onMouseMove);
+          window.removeEventListener('mouseup', onMouseUp);
+          window.removeEventListener('touchmove', onMouseMove);
+          window.removeEventListener('touchend', onMouseUp);
+        };
+
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onMouseUp);
+        window.addEventListener('touchmove', onMouseMove, { passive: false });
+        window.addEventListener('touchend', onMouseUp);
+      };
+
+      if (moveHandle) {
+        moveHandle.addEventListener('mousedown', startDrag);
+        moveHandle.addEventListener('touchstart', startDrag, { passive: false });
+      }
+
+      // Resizing (from bottom-right handle - รักษา Aspect Ratio เดิม 100% ไม่บิดเบี้ยว)
+      const resizeHandle = el.querySelector('.image-box-resize-handle');
+      const startResize = (e) => {
+        e.stopPropagation();
+        if (e.cancelable) e.preventDefault();
+        const sheet = document.getElementById('sheet-page-1');
+        if (!sheet) return;
+
+        const sheetRect = sheet.getBoundingClientRect();
+        const startClientX = e.clientX || (e.touches && e.touches[0].clientX);
+        const startClientY = e.clientY || (e.touches && e.touches[0].clientY);
+        const startW = imgItem.width;
+        const ratio = imgItem.aspectRatio || (imgItem.width / imgItem.height) || 1;
+
+        const onResizeMove = (ev) => {
+          const clientX = ev.clientX || (ev.touches && ev.touches[0].clientX);
+          const clientY = ev.clientY || (ev.touches && ev.touches[0].clientY);
+          const scaleFactor = (currentZoom || 100) / 100;
+          const dx = (clientX - startClientX) / scaleFactor;
+          const dy = (clientY - startClientY) / scaleFactor;
+
+          // Project movement along diagonal for smooth proportional scaling
+          const delta = (dx + (dy * ratio)) / 2;
+          const minW = 50;
+          const maxW = Math.min((sheet.offsetWidth || 794) * 0.95, 900);
+          const newW = Math.max(minW, Math.min(maxW, Math.round(startW + delta)));
+          const newH = Math.round(newW / ratio);
+
+          imgItem.width = newW;
+          imgItem.height = newH;
+          el.style.width = `${newW}px`;
+          el.style.height = `${newH}px`;
+        };
+
+        const onResizeUp = () => {
+          window.removeEventListener('mousemove', onResizeMove);
+          window.removeEventListener('mouseup', onResizeUp);
+          window.removeEventListener('touchmove', onResizeMove);
+          window.removeEventListener('touchend', onResizeUp);
+        };
+
+        window.addEventListener('mousemove', onResizeMove);
+        window.addEventListener('mouseup', onResizeUp);
+        window.addEventListener('touchmove', onResizeMove, { passive: false });
+        window.addEventListener('touchend', onResizeUp);
+      };
+
+      if (resizeHandle) {
+        resizeHandle.addEventListener('mousedown', startResize);
+        resizeHandle.addEventListener('touchstart', startResize, { passive: false });
+      }
+
+      // Wheel resize when selected
+      el.addEventListener('wheel', (e) => {
+        if (selectedDocImageId !== imgItem.id) return;
+        e.preventDefault();
+        const ratio = imgItem.aspectRatio || (imgItem.width / imgItem.height) || 1;
+        const step = e.deltaY < 0 ? 15 : -15;
+        const newW = Math.max(50, Math.min(900, imgItem.width + step));
+        const newH = Math.round(newW / ratio);
+        imgItem.width = newW;
+        imgItem.height = newH;
+        el.style.width = `${newW}px`;
+        el.style.height = `${newH}px`;
+      }, { passive: false });
+
+      el.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.field-box-delete-btn') || e.target.closest('.image-box-resize-handle')) return;
+        if (selectedDocImageId !== imgItem.id) {
+          selectedDocImageId = imgItem.id;
+          selectedDocBoxId = null;
+          overlay.querySelectorAll('.placed-doc-image-box, .placed-field-auto-box').forEach(other => other.classList.remove('selected'));
+          el.classList.add('selected');
+        }
+        startDrag(e);
+      });
+
+      el.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.field-box-delete-btn') || e.target.closest('.image-box-resize-handle')) return;
+        if (selectedDocImageId !== imgItem.id) {
+          selectedDocImageId = imgItem.id;
+          selectedDocBoxId = null;
+          overlay.querySelectorAll('.placed-doc-image-box, .placed-field-auto-box').forEach(other => other.classList.remove('selected'));
+          el.classList.add('selected');
+        }
+        startDrag(e);
+      }, { passive: false });
+
+      overlay.appendChild(el);
+    });
+  }
+
+  // Alias for backward compatibility
+  function renderDocPlacedBoxes() {
+    renderAllDocPlacedElements();
+  }
+
+  // Helper: Add image with strict original aspect ratio
+  function addPlacedImageToDocument(imgSrc) {
+    if (!imgSrc) return;
+
+    const img = new Image();
+    img.onload = () => {
+      const nw = img.naturalWidth || 300;
+      const nh = img.naturalHeight || 200;
+      const aspectRatio = nw / nh;
+
+      // Calculate width & height preserving exact aspect ratio without distortion
+      const maxW = 320;
+      const maxH = 260;
+      let displayWidth = nw;
+      let displayHeight = nh;
+
+      // Scale down proportionally if larger than boundaries
+      if (displayWidth > maxW || displayHeight > maxH) {
+        const scale = Math.min(maxW / displayWidth, maxH / displayHeight);
+        displayWidth = Math.round(displayWidth * scale);
+        displayHeight = Math.round(displayHeight * scale);
+      }
+      // Ensure reasonable minimum size
+      if (displayWidth < 100) {
+        const scale = 100 / displayWidth;
+        displayWidth = 100;
+        displayHeight = Math.round(displayHeight * scale);
+      }
+
+      const newImgItem = {
+        id: `doc-img-${Date.now()}`,
+        src: imgSrc,
+        width: displayWidth,
+        height: displayHeight,
+        aspectRatio: aspectRatio,
+        x: 35,
+        y: 25
+      };
+
+      docPlacedImages.push(newImgItem);
+      selectedDocImageId = newImgItem.id; // Initially selected so red X, move handle & resize handle appear
+      selectedDocBoxId = null;
+      renderAllDocPlacedElements();
+      showToast('แทรกรูปภาพสำเร็จ', 'วางรูปภาพลงในเอกสารเรียบร้อยแล้ว (สามารถย้าย, ย่อ/ขยาย หรือลบได้)');
+    };
+    img.src = imgSrc;
+  }
+
+  function syncToolbarWithSelectedBox(box) {
+    if (!box) return;
+    const textFontSelect = document.getElementById('text-font-select');
+    if (textFontSelect) textFontSelect.value = box.font || 'Prompt';
+
+    const textSizeVal = document.getElementById('text-font-size-val');
+    if (textSizeVal) textSizeVal.textContent = `${box.size || 16} PX`;
+
+    const fieldColor = box.color || '#0f172a';
+    document.querySelectorAll('#text-color-swatches .swatch').forEach(s => {
+      s.classList.toggle('active', s.dataset.color.toLowerCase() === fieldColor.toLowerCase());
+    });
+
+    if (canvasEngine) {
+      canvasEngine.setTextProperties(box.font || 'Prompt', box.size || 16, fieldColor);
+    }
+  }
+
+  function updateSelectedBoxStyle(prop, val) {
+    if (!selectedDocBoxId) return;
+    const box = docPlacedBoxes.find(b => b.id === selectedDocBoxId);
+    if (!box) return;
+
+    if (prop === 'font') box.font = val;
+    if (prop === 'size') box.size = val;
+    if (prop === 'color') box.color = val;
+
+    renderAllDocPlacedElements();
   }
 
   function setupEditorToolbar() {
@@ -660,6 +1276,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (canvasEngine) {
           canvasEngine.setTool(tool);
         }
+        if (tool === 'text') {
+          window.openDocTextModal();
+        }
       });
     });
 
@@ -704,7 +1323,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 5. Sub-bar: Text Properties (Screenshot 2)
-    let currentTextFont = 'Sarabun';
+    // 5. Sub-bar: Text Properties & Placed Text Box Sync (Matching User's Screenshot 2)
+    let currentTextFont = 'Prompt';
     let currentTextSize = 16;
     let currentTextColor = '#0f172a';
 
@@ -713,6 +1333,7 @@ document.addEventListener('DOMContentLoaded', () => {
       textFontSelect.addEventListener('change', (e) => {
         currentTextFont = e.target.value;
         if (canvasEngine) canvasEngine.setTextProperties(currentTextFont, currentTextSize, currentTextColor);
+        updateSelectedBoxStyle('font', currentTextFont);
       });
     }
 
@@ -724,6 +1345,7 @@ document.addEventListener('DOMContentLoaded', () => {
       currentTextSize = Math.max(10, Math.min(60, newSize));
       if (textSizeVal) textSizeVal.textContent = `${currentTextSize} PX`;
       if (canvasEngine) canvasEngine.setTextProperties(currentTextFont, currentTextSize, currentTextColor);
+      updateSelectedBoxStyle('size', currentTextSize);
     };
 
     if (btnFontDec) {
@@ -740,6 +1362,7 @@ document.addEventListener('DOMContentLoaded', () => {
         swatch.classList.add('active');
         currentTextColor = swatch.dataset.color;
         if (canvasEngine) canvasEngine.setTextProperties(currentTextFont, currentTextSize, currentTextColor);
+        updateSelectedBoxStyle('color', currentTextColor);
       });
     });
 
@@ -751,23 +1374,148 @@ document.addEventListener('DOMContentLoaded', () => {
         input.onchange = (e) => {
           currentTextColor = e.target.value;
           if (canvasEngine) canvasEngine.setTextProperties(currentTextFont, currentTextSize, currentTextColor);
+          updateSelectedBoxStyle('color', currentTextColor);
         };
         input.click();
       });
     }
 
-    // 6. Sub-bar: Image Upload & Recent Thumbnails (Screenshot 3)
+    // Modal: Text Add / Edit Event Handlers
+    const btnModalFontDec = document.getElementById('btn-modal-font-dec');
+    const btnModalFontInc = document.getElementById('btn-modal-font-inc');
+    const modalSizeVal = document.getElementById('doc-text-modal-size-val');
+
+    if (btnModalFontDec) {
+      btnModalFontDec.addEventListener('click', () => {
+        modalCurrentSize = Math.max(10, modalCurrentSize - 2);
+        if (modalSizeVal) modalSizeVal.textContent = `${modalCurrentSize} PX`;
+        updateModalLivePreview();
+      });
+    }
+    if (btnModalFontInc) {
+      btnModalFontInc.addEventListener('click', () => {
+        modalCurrentSize = Math.min(60, modalCurrentSize + 2);
+        if (modalSizeVal) modalSizeVal.textContent = `${modalCurrentSize} PX`;
+        updateModalLivePreview();
+      });
+    }
+
+    document.querySelectorAll('#modal-text-swatches .modal-swatch').forEach(swatch => {
+      swatch.addEventListener('click', () => {
+        document.querySelectorAll('#modal-text-swatches .modal-swatch').forEach(s => s.classList.remove('active'));
+        swatch.classList.add('active');
+        modalCurrentColor = swatch.dataset.color;
+        updateModalLivePreview();
+      });
+    });
+
+    const modalFontSelect = document.getElementById('doc-text-modal-font');
+    if (modalFontSelect) {
+      modalFontSelect.addEventListener('change', updateModalLivePreview);
+    }
+    const modalTopicInput = document.getElementById('doc-text-modal-topic');
+    if (modalTopicInput) {
+      modalTopicInput.addEventListener('input', updateModalLivePreview);
+    }
+    const modalValInput = document.getElementById('doc-text-modal-val');
+    if (modalValInput) {
+      modalValInput.addEventListener('input', updateModalLivePreview);
+    }
+
+    const btnConfirmDocText = document.getElementById('btn-confirm-doc-text');
+    if (btnConfirmDocText) {
+      btnConfirmDocText.addEventListener('click', () => {
+        const topicVal = modalTopicInput ? modalTopicInput.value.trim() : '';
+        const textVal = modalValInput ? modalValInput.value.trim() : '';
+
+        if (!topicVal && !textVal) {
+          showToast('แจ้งเตือน', 'กรุณาระบุข้อความที่ต้องการใส่ลงในเอกสาร');
+          if (modalValInput) modalValInput.focus();
+          return;
+        }
+
+        const fontVal = modalFontSelect ? modalFontSelect.value : currentTextFont;
+        const sizeVal = modalCurrentSize || currentTextSize || 16;
+        const colorVal = modalCurrentColor || currentTextColor || '#0f172a';
+
+        const newBox = {
+          id: `box-${Date.now()}`,
+          topic: topicVal,
+          val: textVal,
+          font: fontVal,
+          size: sizeVal,
+          color: colorVal,
+          x: docTextTargetPos.x || 45,
+          y: docTextTargetPos.y || 30
+        };
+
+        docPlacedBoxes.push(newBox);
+        selectedDocBoxId = null; // Defualt เป็น อันด้านบน ของรูปที่ 2 (ไม่ถูกเลือก)
+        renderDocPlacedBoxes();
+
+        const modal = document.getElementById('modal-edit-doc-text');
+        if (modal) modal.classList.remove('open');
+
+        showToast('เพิ่มข้อความสำเร็จ', `เพิ่ม "${textVal || topicVal}" ลงในเอกสารแล้ว`);
+      });
+    }
+
+    // Click outside on sheet deselects back to default state
+    const sheetPage1 = document.getElementById('sheet-page-1');
+    if (sheetPage1) {
+      sheetPage1.addEventListener('click', (e) => {
+        if (!e.target.closest('.doc-placed-box') && !e.target.closest('.placed-doc-image-box') && !e.target.closest('#modal-edit-doc-text')) {
+          let needsUpdate = false;
+          if (selectedDocBoxId !== null) {
+            selectedDocBoxId = null;
+            needsUpdate = true;
+          }
+          if (selectedDocImageId !== null) {
+            selectedDocImageId = null;
+            needsUpdate = true;
+          }
+          if (needsUpdate) {
+            renderAllDocPlacedElements();
+          }
+        }
+      });
+    }
+
+    // 6. Sub-bar: Image Upload & Recent Thumbnails (ลบ / ย้ายได้ รักษาขนาดรูปไม่ผิดเพี้ยน)
     const btnUpload = document.getElementById('btn-trigger-upload');
+    const docImageFileInput = document.getElementById('doc-image-file-input');
     if (btnUpload) {
-      btnUpload.addEventListener('click', () => promptUploadImage());
+      btnUpload.addEventListener('click', () => {
+        if (docImageFileInput) {
+          docImageFileInput.click();
+        } else {
+          promptUploadImage();
+        }
+      });
+    }
+
+    if (docImageFileInput) {
+      docImageFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+          showToast('ไฟล์ไม่ถูกต้อง', 'กรุณาเลือกไฟล์รูปภาพเท่านั้น (PNG, JPG, WebP ฯลฯ)');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          addPlacedImageToDocument(ev.target.result);
+        };
+        reader.readAsDataURL(file);
+        docImageFileInput.value = '';
+      });
     }
 
     document.querySelectorAll('.recent-thumb-item').forEach(thumb => {
       thumb.addEventListener('click', () => {
-        if (canvasEngine) {
-          canvasEngine.insertDoctorSignature(thumb.src, 60, 60);
-          showToast('แทรกรูปภาพ', 'วางรูปภาพลงในเอกสารเรียบร้อยแล้ว');
-        }
+        addPlacedImageToDocument(thumb.src);
       });
     });
 
@@ -787,50 +1535,77 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 8. Page navigation (Synchronized between Preview and Edit modes)
-    let curPage = 1;
-    const maxPage = 2;
-
-    const setPage = (newPage) => {
-      if (newPage >= 1 && newPage <= maxPage) {
-        curPage = newPage;
+    const setPage = (newPage, smoothScroll = true) => {
+      const maxPages = currentDocTotalPages || 5;
+      if (newPage >= 1 && newPage <= maxPages) {
+        currentDocPage = newPage;
         const curPageEl = document.getElementById('current-page-num');
         const prevPageEl = document.getElementById('preview-page-num');
-        if (curPageEl) curPageEl.textContent = curPage;
-        if (prevPageEl) prevPageEl.textContent = curPage;
-        showToast('เปลี่ยนหน้า', `กำลังแสดงเอกสารหน้า ${curPage} จาก ${maxPage}`);
+        if (curPageEl) curPageEl.textContent = currentDocPage;
+        if (prevPageEl) prevPageEl.textContent = currentDocPage;
+
+        if (smoothScroll) {
+          const targetPageEl = document.getElementById(`sheet-page-${currentDocPage}`);
+          if (targetPageEl) {
+            targetPageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+        showToast('เปลี่ยนหน้า', `กำลังแสดงเอกสารหน้า ${currentDocPage} จาก ${maxPages}`);
       }
     };
 
-    ['btn-next-page-edit', 'btn-preview-next'].forEach(id => {
+    // Next page buttons (>)
+    ['btn-edit-next', 'btn-preview-next', 'btn-prev-page-edit'].forEach(id => {
       const btn = document.getElementById(id);
-      if (btn) btn.addEventListener('click', () => setPage(curPage + 1));
+      if (btn) btn.addEventListener('click', () => setPage(currentDocPage + 1));
     });
 
-    ['btn-prev-page-edit', 'btn-preview-prev'].forEach(id => {
+    // Prev page buttons (<)
+    ['btn-edit-prev', 'btn-preview-prev', 'btn-next-page-edit'].forEach(id => {
       const btn = document.getElementById(id);
-      if (btn) btn.addEventListener('click', () => setPage(curPage - 1));
+      if (btn) btn.addEventListener('click', () => setPage(currentDocPage - 1));
     });
+
+    // Synchronize page indicator as user scrolls inside grey document stage
+    const docStage = document.getElementById('doc-stage-wrapper');
+    if (docStage) {
+      let scrollTimer = null;
+      docStage.addEventListener('scroll', () => {
+        if (scrollTimer) return;
+        scrollTimer = setTimeout(() => {
+          scrollTimer = null;
+          const pages = docStage.querySelectorAll('.medical-sheet-page');
+          if (!pages.length) return;
+          const stageTop = docStage.getBoundingClientRect().top;
+          let closestPage = 1;
+          let minDiff = Infinity;
+
+          pages.forEach((pEl, idx) => {
+            const pTop = pEl.getBoundingClientRect().top;
+            const diff = Math.abs(pTop - stageTop - 25);
+            if (diff < minDiff) {
+              minDiff = diff;
+              closestPage = idx + 1;
+            }
+          });
+
+          if (closestPage !== currentDocPage) {
+            currentDocPage = closestPage;
+            const curPageEl = document.getElementById('current-page-num');
+            const prevPageEl = document.getElementById('preview-page-num');
+            if (curPageEl) curPageEl.textContent = currentDocPage;
+            if (prevPageEl) prevPageEl.textContent = currentDocPage;
+          }
+        }, 50);
+      }, { passive: true });
+    }
 
     // 9. Zoom Controls (Synchronized between Preview and Edit modes)
-    let currentZoom = 100;
-    const zoomText = document.getElementById('zoom-level-text');
-    const previewZoomText = document.getElementById('preview-zoom-text');
-
-    const updateZoom = () => {
-      if (zoomText) zoomText.textContent = `${currentZoom}%`;
-      if (previewZoomText) previewZoomText.textContent = `${currentZoom}%`;
-      const pages = document.getElementById('doc-pages-container');
-      if (pages) {
-        pages.style.transform = `scale(${currentZoom / 100})`;
-        pages.style.transformOrigin = 'top center';
-      }
-    };
-
     ['btn-zoom-in', 'btn-preview-zoom-in'].forEach(id => {
       const btn = document.getElementById(id);
       if (btn) {
         btn.addEventListener('click', () => {
-          if (currentZoom < 160) {
+          if (currentZoom < 180) {
             currentZoom += 10;
             updateZoom();
           }
@@ -842,28 +1617,36 @@ document.addEventListener('DOMContentLoaded', () => {
       const btn = document.getElementById(id);
       if (btn) {
         btn.addEventListener('click', () => {
-          if (currentZoom > 70) {
+          if (currentZoom > 40) {
             currentZoom -= 10;
             updateZoom();
           }
         });
       }
     });
+
+    window.addEventListener('resize', () => {
+      if (currentView === 'view-doc-editor') {
+        applyDeviceDefaultZoom();
+      }
+    });
   }
 
   function promptUploadImage() {
+    const docImageFileInput = document.getElementById('doc-image-file-input');
+    if (docImageFileInput) {
+      docImageFileInput.click();
+      return;
+    }
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
     input.onchange = (e) => {
-      const file = e.target.files[0];
+      const file = e.target.files && e.target.files[0];
       if (file) {
         const reader = new FileReader();
         reader.onload = (re) => {
-          if (canvasEngine) {
-            canvasEngine.insertDoctorSignature(re.target.result, 50, 50);
-            showToast('แนบรูปภาพ', 'แทรกภาพลงในเอกสารเรียบร้อย');
-          }
+          addPlacedImageToDocument(re.target.result);
         };
         reader.readAsDataURL(file);
       }
@@ -890,90 +1673,173 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Open Create Modal from button
-    document.getElementById('btn-open-create-modal').addEventListener('click', openCreateDocModal);
+    const btnOpenCreateModal = document.getElementById('btn-open-create-modal');
+    if (btnOpenCreateModal) {
+      btnOpenCreateModal.addEventListener('click', openCreateDocModal);
+    }
 
-    // Template selection
-    const templateCards = document.querySelectorAll('.template-card');
-    templateCards.forEach(tc => {
-      tc.addEventListener('click', () => {
-        templateCards.forEach(c => c.classList.remove('selected'));
-        tc.classList.add('selected');
-        const titleInput = document.getElementById('new-doc-title');
-        const templateType = tc.dataset.template;
-        if (templateType === 'medical_cert') titleInput.value = 'ใบรับรองแพทย์ - สุขภาพทั่วไป';
-        else if (templateType === 'billing_sheet') titleInput.value = 'เอกสารสั่งการรักษา & ใบสรุปค่าใช้จ่าย';
-        else if (templateType === 'progress_note') titleInput.value = 'บันทึกการรักษา (Progress Note ประจำวัน)';
-        else if (templateType === 'lab_order') titleInput.value = 'ใบสั่งตรวจแล็บ CBC, LFT, Electrolytes';
-        else if (templateType === 'consent_form') titleInput.value = 'หนังสือยินยอมรับการผ่าตัด (Informed Consent)';
-      }
-    )});
+    // Handle clicks on items in New Document Modal
+    const modalCreateEl = document.getElementById('modal-create-doc');
+    if (modalCreateEl) {
+      modalCreateEl.addEventListener('click', (e) => {
+        const row = e.target.closest('.new-doc-card-row');
+        if (!row) return;
 
-    // Submit Create Document
-    document.getElementById('btn-submit-create-doc').addEventListener('click', () => {
-      const title = document.getElementById('new-doc-title').value.trim() || 'เอกสารทางการแพทย์';
-      const pages = parseInt(document.getElementById('new-doc-pages').value, 10) || 16;
-      const selectedTemplate = document.querySelector('.template-card.selected');
-      const docType = selectedTemplate ? selectedTemplate.dataset.template : 'medical_certificate';
+        const itemType = row.dataset.type;
+        const now = new Date();
+        const dateFormatted = `${now.getDate().toString().padStart(2, '0')}/${(now.getMonth() + 1).toString().padStart(2, '0')}/${now.getFullYear()} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
 
-      const now = new Date();
-      const dateFormatted = `${now.getDate().toString().padStart(2, '0')}/${(now.getMonth() + 1).toString().padStart(2, '0')}/${now.getFullYear()} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+        if (itemType === 'single') {
+          const title = row.dataset.title || 'ใบรับรองแพทย์';
+          const code = row.dataset.code || 'CERT01';
+          const newDoc = {
+            id: `d_${Date.now()}`,
+            title: title,
+            code: code,
+            type: 'medical_certificate',
+            createdAt: dateFormatted,
+            pages: 16,
+            thumbnail: SAMPLE_PAPER_THUMBNAIL,
+            status: 'draft'
+          };
 
-      const newDoc = {
-        id: `d_${Date.now()}`,
-        title: title,
-        type: docType,
-        createdAt: dateFormatted,
-        pages: pages,
-        thumbnail: SAMPLE_PAPER_THUMBNAIL,
-        status: 'draft'
-      };
+          if (currentPatient) {
+            DataService.addDocumentToPatient(currentPatient.id, newDoc);
+            const updated = DataService.getPatientById(currentPatient.id);
+            currentPatient = updated;
+            renderDocumentsList(updated);
+          }
 
-      if (currentPatient) {
-        DataService.addDocumentToPatient(currentPatient.id, newDoc);
-        const updated = DataService.getPatientById(currentPatient.id);
-        currentPatient = updated;
-        renderDocumentsList(updated);
-      }
+          if (modalCreate) modalCreate.classList.remove('open');
+          showToast('สร้างเอกสารสำเร็จ', `สร้าง "${title}" เรียบร้อยแล้ว`);
+          openDocumentEditor(newDoc);
+        } else if (itemType === 'set') {
+          const title = row.dataset.title || 'ชุดฟอร์ม 1';
+          const count = parseInt(row.dataset.count, 10) || 5;
 
-      modalCreate.classList.remove('open');
-      showToast('สร้างเอกสารสำเร็จ', `สร้าง "${title}" เรียบร้อยแล้ว`);
-      openDocumentEditor(newDoc);
-    });
+          let firstDoc = null;
+          if (currentPatient) {
+            for (let i = count; i >= 1; i--) {
+              const doc = {
+                id: `d_${Date.now()}_${i}`,
+                title: `${title} (ฉบับที่ ${i})`,
+                type: 'medical_certificate',
+                createdAt: dateFormatted,
+                pages: 1,
+                thumbnail: SAMPLE_PAPER_THUMBNAIL,
+                status: 'draft'
+              };
+              if (i === 1) firstDoc = doc;
+              DataService.addDocumentToPatient(currentPatient.id, doc);
+            }
+            const updated = DataService.getPatientById(currentPatient.id);
+            currentPatient = updated;
+            renderDocumentsList(updated);
+          }
+
+          if (modalCreate) modalCreate.classList.remove('open');
+          showToast('สร้างชุดฟอร์มสำเร็จ', `สร้าง "${title}" (${count} รายการ) เรียบร้อยแล้ว`);
+          if (firstDoc) {
+            openDocumentEditor(firstDoc);
+          }
+        }
+      });
+    }
+
+    // Select Room item in Forward Modal
+    const forwardRoomsList = document.getElementById('forward-rooms-list');
+    if (forwardRoomsList) {
+      forwardRoomsList.addEventListener('click', (e) => {
+        const item = e.target.closest('.forward-room-item');
+        if (!item) return;
+        forwardRoomsList.querySelectorAll('.forward-room-item').forEach(el => el.classList.remove('selected'));
+        item.classList.add('selected');
+        selectedForwardRoom = item.dataset.room || item.textContent.trim();
+      });
+    }
 
     // Submit Forward Document
-    document.getElementById('btn-submit-forward').addEventListener('click', () => {
-      const doctorSelect = document.getElementById('forward-to-doctor');
-      const doctorName = doctorSelect.options[doctorSelect.selectedIndex].text;
-      const note = document.getElementById('forward-note').value.trim();
-
-      modalForward.classList.remove('open');
-      showToast('ส่งต่อเอกสารเรียบร้อย', `ส่งต่อเอกสารไปยัง "${doctorName}" แล้ว`);
-      document.getElementById('forward-note').value = '';
-    });
+    const btnSubmitForward = document.getElementById('btn-submit-forward');
+    if (btnSubmitForward) {
+      btnSubmitForward.addEventListener('click', () => {
+        if (modalForward) modalForward.classList.remove('open');
+        showToast('ส่งต่อเอกสารเรียบร้อย', `ส่งต่อเอกสารไปยัง "${selectedForwardRoom}" แล้ว`);
+      });
+    }
   }
+
+  let selectedForwardRoom = 'OPD - อายุรกรรม';
 
   function openForwardModal(patient) {
     currentPatient = patient;
-    const info = document.getElementById('forward-patient-info');
-    info.innerHTML = `
-      <div class="p-name">${patient.name} (HN: ${patient.hn})</div>
-      <div class="p-ward">${patient.ward} • ${patient.bed}</div>
-    `;
-
-    // Populate checklist with patient's actual docs
-    const list = document.getElementById('forward-doc-checklist');
-    const docs = patient.documents || [];
-    if (docs.length > 0) {
-      list.innerHTML = docs.slice(0, 4).map((d, i) => `
-        <label class="check-item"><input type="checkbox" ${i === 0 ? 'checked' : ''} value="${d.title}"> ${d.title} (${d.createdAt})</label>
-      `).join('');
+    const forwardRoomsList = document.getElementById('forward-rooms-list');
+    if (forwardRoomsList) {
+      const items = forwardRoomsList.querySelectorAll('.forward-room-item');
+      items.forEach((el, idx) => {
+        el.classList.toggle('selected', idx === 0);
+      });
+      selectedForwardRoom = items[0] ? (items[0].dataset.room || items[0].textContent.trim()) : 'OPD - อายุรกรรม';
     }
 
-    modalForward.classList.add('open');
+    if (modalForward) modalForward.classList.add('open');
   }
 
   function openCreateDocModal() {
-    modalCreate.classList.add('open');
+    renderCreateDocModalItems();
+    if (modalCreate) modalCreate.classList.add('open');
+  }
+
+  function renderCreateDocModalItems() {
+    const formsetsContainer = document.getElementById('new-doc-formsets-list');
+    const singlesContainer = document.getElementById('new-doc-singles-list');
+    if (!formsetsContainer || !singlesContainer) return;
+
+    let dept = (currentPatient && currentPatient.department) || 'opd';
+    if (dept !== 'opd' && dept !== 'ipd') dept = 'opd';
+
+    let deptData = { single: [], set: [] };
+    if (typeof DataService !== 'undefined' && typeof DataService.getSettingsTemplates === 'function') {
+      const allTemplates = DataService.getSettingsTemplates();
+      if (allTemplates && allTemplates[dept]) {
+        deptData = allTemplates[dept];
+      }
+    }
+
+    // Default sets matching screenshot if empty
+    const sets = (deptData.set && deptData.set.length > 0) ? deptData.set : [
+      { id: 'set-1', title: 'ชุดฟอร์ม 1', count: 5 },
+      { id: 'set-2', title: 'ชุดฟอร์ม 1', count: 5 },
+      { id: 'set-3', title: 'ชุดฟอร์ม 1', count: 5 }
+    ];
+
+    formsetsContainer.innerHTML = sets.map((s, idx) => {
+      const count = s.templates ? s.templates.length : (s.count || 5);
+      const title = s.title || `ชุดฟอร์ม ${idx + 1}`;
+      return `
+        <div class="new-doc-card-row" data-type="set" data-id="${s.id || 'set-' + idx}" data-title="${escapeHtml(title)}" data-count="${count}">
+          <span class="new-doc-row-title">${escapeHtml(title)}</span>
+          <span class="new-doc-pill-badge badge-blue">${count} รายการ</span>
+        </div>
+      `;
+    }).join('');
+
+    // Default singles matching screenshot if empty
+    const singles = (deptData.single && deptData.single.length > 0) ? deptData.single : [
+      { id: 's-1', code: 'CERT01', label: 'ใบรับรองแพทย์' },
+      { id: 's-2', code: 'CERT01', label: 'ใบรับรองแพทย์' },
+      { id: 's-3', code: 'CERT01', label: 'ใบรับรองแพทย์' }
+    ];
+
+    singlesContainer.innerHTML = singles.map((sg, idx) => {
+      const code = sg.code || 'CERT01';
+      const label = sg.sub || sg.title || 'ใบรับรองแพทย์';
+      return `
+        <div class="new-doc-card-row" data-type="single" data-id="${sg.id || 'sg-' + idx}" data-code="${escapeHtml(code)}" data-title="${escapeHtml(label)}">
+          <span class="new-doc-row-title">${escapeHtml(code)}</span>
+          <span class="new-doc-pill-badge badge-green">${escapeHtml(label)}</span>
+        </div>
+      `;
+    }).join('');
   }
 
   // ================= 6. DIGITAL SIGNATURE PAD SETUP =================
@@ -987,22 +1853,30 @@ document.addEventListener('DOMContentLoaded', () => {
     sigPadCtx.lineJoin = 'round';
     sigPadCtx.strokeStyle = sigColor;
 
+    const getPadPos = (e) => {
+      const rect = padCanvas.getBoundingClientRect();
+      const scaleX = rect.width ? (padCanvas.width / rect.width) : 1;
+      const scaleY = rect.height ? (padCanvas.height / rect.height) : 1;
+      const clientX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0].clientX);
+      const clientY = e.clientY !== undefined ? e.clientY : (e.touches && e.touches[0].clientY);
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    };
+
     const startDraw = (e) => {
       sigPadDrawing = true;
-      const rect = padCanvas.getBoundingClientRect();
-      const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
-      const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+      const pos = getPadPos(e);
       sigPadCtx.beginPath();
-      sigPadCtx.moveTo(x, y);
+      sigPadCtx.moveTo(pos.x, pos.y);
     };
 
     const draw = (e) => {
       if (!sigPadDrawing) return;
       e.preventDefault();
-      const rect = padCanvas.getBoundingClientRect();
-      const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
-      const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
-      sigPadCtx.lineTo(x, y);
+      const pos = getPadPos(e);
+      sigPadCtx.lineTo(pos.x, pos.y);
       sigPadCtx.stroke();
     };
 
@@ -1069,16 +1943,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Sort documents button
     let sortAsc = false;
-    document.getElementById('btn-sort-docs').addEventListener('click', () => {
-      if (currentPatient && currentPatient.documents) {
-        sortAsc = !sortAsc;
-        currentPatient.documents.sort((a, b) => {
-          return sortAsc ? a.title.localeCompare(b.title) : b.title.localeCompare(a.title);
-        });
-        renderDocumentsList(currentPatient);
-        showToast('จัดเรียงเอกสาร', `จัดเรียง${sortAsc ? 'ก-ฮ' : 'ล่าสุด'}`);
-      }
-    });
+    const btnSortDocs = document.getElementById('btn-sort-docs');
+    if (btnSortDocs) {
+      btnSortDocs.addEventListener('click', () => {
+        if (currentPatient && currentPatient.documents) {
+          sortAsc = !sortAsc;
+          currentPatient.documents.sort((a, b) => {
+            const cmp = (a.createdAt || '').localeCompare(b.createdAt || '');
+            if (cmp !== 0) return sortAsc ? cmp : -cmp;
+            return sortAsc ? a.id.localeCompare(b.id) : b.id.localeCompare(a.id);
+          });
+          renderDocumentsList(currentPatient);
+          showToast('จัดเรียงเอกสาร', `จัดเรียงตามวันที่ (${sortAsc ? 'เก่าไปใหม่' : 'ล่าสุดก่อน'})`);
+        }
+      });
+    }
   }
 
   // ================= 8. TOAST NOTIFICATIONS =================
@@ -1563,11 +2442,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const selectedTitle = (itemSelect && itemSelect.value) ? itemSelect.value : 'IPD14000 - Medicaltion record';
     const notes = descTextarea ? descTextarea.value.trim() : '';
 
+    const dateStartInput = document.getElementById('archive-form-date-start');
+    const reqDate = (dateStartInput && dateStartInput.value.trim()) || '09/10/2569';
+
     const newReq = {
       id: 'req-' + Date.now(),
       title: selectedTitle,
-      requestDate: '10/10/2026',
-      approvedDate: '10/10/2026',
+      requestDate: reqDate,
+      approvedDate: reqDate,
       status: 'อนุมัติแล้ว (หมดอายุ)',
       notes: notes
     };
@@ -2264,6 +3146,15 @@ document.addEventListener('DOMContentLoaded', () => {
       pharmacyCheck.checked = !!(item.isPharmacyDoc || (item.code && (item.code.includes('RX') || item.code.includes('MED'))));
     }
 
+    if (Array.isArray(item.fields)) {
+      placedTemplateFields = item.fields.map(f => ({ ...f }));
+    } else {
+      placedTemplateFields = [
+        { id: 'pl-1', name: 'ชื่อ - นามสกุล', size: 16, color: '#0f172a', x: 22, y: 16 },
+        { id: 'pl-2', name: 'HN', size: 14, color: '#0f172a', x: 48, y: 24 }
+      ];
+    }
+
     selectedPlacedFieldId = null;
     currentTemplatePageIndex = 0;
     renderTemplateThumbnails();
@@ -2423,13 +3314,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (topicInput) topicInput.value = '';
         if (labelInput) labelInput.value = '';
 
-        const textRadio = document.querySelector('input[name="auto-field-type"][value="text"]');
-        if (textRadio) textRadio.checked = true;
+        const checkRadio = document.querySelector('input[name="auto-field-type"][value="checkbox"]');
+        if (checkRadio) checkRadio.checked = true;
 
         renderModalAutoFields();
+        modal.style.display = '';
         modal.classList.add('open');
-        modal.style.display = 'flex';
-        modal.style.zIndex = '99999';
         setTimeout(() => {
           if (topicInput) topicInput.focus();
         }, 100);
@@ -2440,7 +3330,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const modal = document.getElementById('modal-manage-auto-fields');
       if (modal) {
         modal.classList.remove('open');
-        modal.style.display = 'none';
+        modal.style.display = '';
       }
     };
 
@@ -2954,14 +3844,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
-      // 3. Drag to Move (สามารถลากได้เมื่อ selected)
+      // 3. Drag to Move (สามารถลากได้เมื่อ selected - รองรับทั้ง Mouse และ Touch)
       let isDragging = false;
-      let startX, startY;
 
-      const onMouseDown = (e) => {
+      const startFieldDrag = (e) => {
         if (e.target.closest('.field-box-delete-btn')) return;
-        
-        // Ensure selected on mousedown
+
+        // Ensure selected on first press
         if (selectedPlacedFieldId !== field.id) {
           selectedPlacedFieldId = field.id;
           renderPlacedOverlays();
@@ -2970,19 +3859,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         isDragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
+        if (e.cancelable) e.preventDefault();
         e.stopPropagation();
 
-        const onMouseMove = (moveEvt) => {
+        const moveHandler = (moveEvt) => {
           if (!isDragging) return;
+          if (moveEvt.cancelable) moveEvt.preventDefault();
           const paperEl = document.getElementById('tmpl-preview-paper');
           if (!paperEl) return;
           const rect = paperEl.getBoundingClientRect();
-          
-          let newX = ((moveEvt.clientX - rect.left) / rect.width) * 100;
-          let newY = ((moveEvt.clientY - rect.top) / rect.height) * 100;
-          
+
+          const clientX = moveEvt.clientX !== undefined ? moveEvt.clientX : (moveEvt.touches && moveEvt.touches[0].clientX);
+          const clientY = moveEvt.clientY !== undefined ? moveEvt.clientY : (moveEvt.touches && moveEvt.touches[0].clientY);
+
+          let newX = ((clientX - rect.left) / rect.width) * 100;
+          let newY = ((clientY - rect.top) / rect.height) * 100;
+
           newX = Math.max(1, Math.min(78, newX));
           newY = Math.max(1, Math.min(92, newY));
 
@@ -2993,20 +3885,203 @@ document.addEventListener('DOMContentLoaded', () => {
           box.style.top = `${field.y}%`;
         };
 
-        const onMouseUp = () => {
+        const endHandler = () => {
           isDragging = false;
-          window.removeEventListener('mousemove', onMouseMove);
-          window.removeEventListener('mouseup', onMouseUp);
+          window.removeEventListener('mousemove', moveHandler);
+          window.removeEventListener('mouseup', endHandler);
+          window.removeEventListener('touchmove', moveHandler);
+          window.removeEventListener('touchend', endHandler);
         };
 
-        window.addEventListener('mousemove', onMouseMove);
-        window.addEventListener('mouseup', onMouseUp);
+        window.addEventListener('mousemove', moveHandler);
+        window.addEventListener('mouseup', endHandler);
+        window.addEventListener('touchmove', moveHandler, { passive: false });
+        window.addEventListener('touchend', endHandler);
       };
 
-      box.addEventListener('mousedown', onMouseDown);
+      box.addEventListener('mousedown', startFieldDrag);
+      box.addEventListener('touchstart', startFieldDrag, { passive: false });
 
       overlayLayer.appendChild(box);
     });
+  }
+
+  // ================= VIEW 8: USER PROFILE, EDIT & LOGOUT =================
+  const USER_PROFILE_KEY = 'EMR_TOP_USER_PROFILE_V1';
+  const DEFAULT_USER_PROFILE = {
+    name: 'นพ. ธนกฤต วิโรจน์กุล',
+    license: 'ว.45892',
+    specialty: 'ศัลยศาสตร์',
+    department: 'หอผู้ป่วยศัลยกรรม (IPD) / แผนกผู้ป่วยนอก (OPD)',
+    status: 'ปฏิบัติหน้าที่ (On Duty)',
+    phone: 'ต่อ 4589 (ห้องพักแพทย์ศัลยกรรม)',
+    avatar: 'images/dock-avatar.png'
+  };
+
+  function getUserProfile() {
+    try {
+      const raw = localStorage.getItem(USER_PROFILE_KEY);
+      if (raw) return { ...DEFAULT_USER_PROFILE, ...JSON.parse(raw) };
+    } catch (e) {}
+    return { ...DEFAULT_USER_PROFILE };
+  }
+
+  function saveUserProfile(profile) {
+    localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(profile));
+  }
+
+  function syncUserProfileUI() {
+    const profile = getUserProfile();
+    const roleText = [profile.license, profile.specialty].filter(Boolean).join(' • ');
+
+    // 1. Top Navigation Header
+    const headerName = document.getElementById('header-doc-name');
+    const headerRole = document.getElementById('header-doc-role');
+    const headerAvatar = document.getElementById('header-doctor-avatar-img');
+    if (headerName) headerName.textContent = profile.name;
+    if (headerRole) headerRole.textContent = roleText;
+    if (headerAvatar) headerAvatar.src = profile.avatar;
+
+    // 2. Floating Dock Avatar
+    const dockAvatar = document.querySelector('#dock-btn-profile .dock-avatar-img');
+    if (dockAvatar) dockAvatar.src = profile.avatar;
+
+    // 3. Profile View Summary & Form Inputs
+    const pageAvatar = document.getElementById('profile-page-avatar');
+    const dispName = document.getElementById('profile-display-name');
+    const dispLicense = document.getElementById('profile-display-license');
+    const dispDuty = document.getElementById('profile-display-duty');
+
+    if (pageAvatar) pageAvatar.src = profile.avatar;
+    if (dispName) dispName.textContent = profile.name;
+    if (dispLicense) dispLicense.textContent = roleText;
+    if (dispDuty) dispDuty.innerHTML = `<i class="fa-solid fa-circle"></i> ${escapeHtml(profile.status)}`;
+
+    const inpName = document.getElementById('profile-input-name');
+    const inpLicense = document.getElementById('profile-input-license');
+    const inpSpec = document.getElementById('profile-input-specialty');
+    const inpDept = document.getElementById('profile-input-dept');
+    const inpStatus = document.getElementById('profile-input-status');
+    const inpPhone = document.getElementById('profile-input-phone');
+
+    if (inpName) inpName.value = profile.name;
+    if (inpLicense) inpLicense.value = profile.license;
+    if (inpSpec) inpSpec.value = profile.specialty;
+    if (inpDept) inpDept.value = profile.department;
+    if (inpStatus) inpStatus.value = profile.status;
+    if (inpPhone) inpPhone.value = profile.phone;
+  }
+
+  function setupUserProfile() {
+    syncUserProfileUI();
+
+    const btnBack = document.getElementById('btn-profile-back');
+    if (btnBack) {
+      btnBack.addEventListener('click', () => {
+        switchView(lastNonProfileView || 'view-patients');
+      });
+    }
+
+    // Change Avatar Photo
+    const btnChangeAvatar = document.getElementById('btn-change-avatar');
+    const avatarInput = document.getElementById('profile-avatar-input');
+    if (btnChangeAvatar && avatarInput) {
+      btnChangeAvatar.addEventListener('click', () => avatarInput.click());
+      avatarInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('ไฟล์ไม่ถูกต้อง', 'กรุณาเลือกไฟล์รูปภาพเท่านั้น');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const profile = getUserProfile();
+          profile.avatar = ev.target.result;
+          saveUserProfile(profile);
+          syncUserProfileUI();
+          showToast('อัปเดตรูปโปรไฟล์', 'เปลี่ยนรูปโปรไฟล์เรียบร้อยแล้ว');
+        };
+        reader.readAsDataURL(file);
+        avatarInput.value = '';
+      });
+    }
+
+    // Reset Avatar Photo
+    const btnResetAvatar = document.getElementById('btn-reset-avatar');
+    if (btnResetAvatar) {
+      btnResetAvatar.addEventListener('click', () => {
+        const profile = getUserProfile();
+        profile.avatar = DEFAULT_USER_PROFILE.avatar;
+        saveUserProfile(profile);
+        syncUserProfileUI();
+        showToast('คืนค่ารูปโปรไฟล์', 'ใช้รูปโปรไฟล์เริ่มต้นเรียบร้อยแล้ว');
+      });
+    }
+
+    // Cancel / Revert form edits
+    const btnCancelEdit = document.getElementById('btn-cancel-profile-edit');
+    if (btnCancelEdit) {
+      btnCancelEdit.addEventListener('click', () => {
+        syncUserProfileUI();
+        showToast('ยกเลิกการแก้ไข', 'คืนค่าข้อมูลผู้ใช้เดิมแล้ว');
+      });
+    }
+
+    // Save Profile Details
+    const btnSaveProfile = document.getElementById('btn-save-profile');
+    if (btnSaveProfile) {
+      btnSaveProfile.addEventListener('click', () => {
+        const inpName = document.getElementById('profile-input-name');
+        const inpLicense = document.getElementById('profile-input-license');
+        const inpSpec = document.getElementById('profile-input-specialty');
+        const inpDept = document.getElementById('profile-input-dept');
+        const inpStatus = document.getElementById('profile-input-status');
+        const inpPhone = document.getElementById('profile-input-phone');
+
+        const name = inpName ? inpName.value.trim() : '';
+        const license = inpLicense ? inpLicense.value.trim() : '';
+        if (!name || !license) {
+          showToast('แจ้งเตือน', 'กรุณากรอกชื่อ-นามสกุล และเลขที่ใบประกอบวิชาชีพ');
+          return;
+        }
+
+        const profile = getUserProfile();
+        profile.name = name;
+        profile.license = license;
+        profile.specialty = inpSpec ? inpSpec.value.trim() : '';
+        profile.department = inpDept ? inpDept.value.trim() : '';
+        profile.status = inpStatus ? inpStatus.value : profile.status;
+        profile.phone = inpPhone ? inpPhone.value.trim() : '';
+
+        saveUserProfile(profile);
+        syncUserProfileUI();
+        showToast('บันทึกสำเร็จ', 'อัปเดตข้อมูลผู้ใช้งานเรียบร้อยแล้ว');
+      });
+    }
+
+    // Logout & Re-login
+    const btnLogout = document.getElementById('btn-user-logout');
+    const loginOverlay = document.getElementById('login-screen-overlay');
+    const btnLogin = document.getElementById('btn-emr-login');
+    const loginUserInp = document.getElementById('login-username');
+
+    if (btnLogout && loginOverlay) {
+      btnLogout.addEventListener('click', () => {
+        const profile = getUserProfile();
+        if (loginUserInp) loginUserInp.value = profile.license || 'ว.45892';
+        loginOverlay.style.display = 'flex';
+        showToast('ออกจากระบบ', 'คุณได้ออกจากระบบ EMR TOP เรียบร้อยแล้ว');
+      });
+    }
+
+    if (btnLogin && loginOverlay) {
+      btnLogin.addEventListener('click', () => {
+        loginOverlay.style.display = 'none';
+        switchView('view-patients');
+        showToast('เข้าสู่ระบบสำเร็จ', `ยินดีต้อนรับ ${getUserProfile().name}`);
+      });
+    }
   }
 
   // Helper escape HTML
@@ -3020,4 +4095,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#039;");
   }
+
+  // Start application after all state and helpers are initialized
+  initApp();
 });

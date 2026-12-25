@@ -3,7 +3,7 @@
  * Realistically populated with Thai patient demographics, vitals, and medical documents
  */
 
-const SAMPLE_PAPER_THUMBNAIL = "images/doc-paper.jpg";
+const SAMPLE_PAPER_THUMBNAIL = "images/doc-memo-sample.jpg";
 const AVATAR_FEMALE = "images/avatar-female.jpg";
 const AVATAR_MALE = "images/avatar-male.jpg";
 
@@ -38,18 +38,12 @@ const INITIAL_PATIENTS = [
       recordedAt: "09/10/2569 08:30 น."
     },
     documents: [
-      { id: "d101", title: "ใบรับรองแพทย์", type: "medical_certificate", createdAt: "10/07/2026 15:48:18", pages: 16, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
-      { id: "d102", title: "ใบรับรองแพทย์", type: "medical_certificate", createdAt: "10/07/2026 15:48:18", pages: 16, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
-      { id: "d103", title: "ใบรับรองแพทย์", type: "medical_certificate", createdAt: "10/07/2026 15:48:18", pages: 16, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
-      { id: "d104", title: "ใบรับรองแพทย์", type: "medical_certificate", createdAt: "10/07/2026 15:48:18", pages: 16, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
-      { id: "d105", title: "ใบรับรองแพทย์", type: "medical_certificate", createdAt: "10/07/2026 15:48:18", pages: 16, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
-      { id: "d106", title: "ใบรับรองแพทย์", type: "medical_certificate", createdAt: "10/07/2026 15:48:18", pages: 16, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
-      { id: "d107", title: "ใบรับรองแพทย์", type: "medical_certificate", createdAt: "10/07/2026 15:48:18", pages: 16, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
-      { id: "d108", title: "ใบรับรองแพทย์", type: "medical_certificate", createdAt: "10/07/2026 15:48:18", pages: 16, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
-      { id: "d109", title: "ใบรับรองแพทย์", type: "medical_certificate", createdAt: "10/07/2026 15:48:18", pages: 16, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
-      { id: "d110", title: "ใบรับรองแพทย์", type: "medical_certificate", createdAt: "10/07/2026 15:48:18", pages: 16, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
-      { id: "d111", title: "ใบรับรองแพทย์", type: "medical_certificate", createdAt: "10/07/2026 15:48:18", pages: 16, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
-      { id: "d112", title: "ใบรับรองแพทย์", type: "medical_certificate", createdAt: "10/07/2026 15:48:18", pages: 16, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" }
+      { id: "d101", title: "บันทึกข้อความ", type: "memo", createdAt: "10/07/2026 15:48:18", pages: 5, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
+      { id: "d102", title: "บันทึกข้อความ", type: "memo", createdAt: "10/07/2026 15:48:18", pages: 5, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
+      { id: "d103", title: "บันทึกข้อความ", type: "memo", createdAt: "10/07/2026 15:48:18", pages: 5, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
+      { id: "d104", title: "บันทึกข้อความ", type: "memo", createdAt: "10/07/2026 15:48:18", pages: 5, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
+      { id: "d105", title: "บันทึกข้อความ", type: "memo", createdAt: "10/07/2026 15:48:18", pages: 5, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" },
+      { id: "d106", title: "บันทึกข้อความ", type: "memo", createdAt: "10/07/2026 15:48:18", pages: 5, thumbnail: SAMPLE_PAPER_THUMBNAIL, status: "signed" }
     ]
   },
   {
@@ -478,7 +472,7 @@ class DataService {
     localStorage.setItem(DataService.ARCHIVE_STORAGE_KEY, JSON.stringify(allRequests));
     return allRequests[hn];
   }
-  static SETTINGS_TEMPLATES_KEY = "EMR_TOP_SETTINGS_TEMPLATES_V2";
+  static SETTINGS_TEMPLATES_KEY = "EMR_TOP_SETTINGS_TEMPLATES_V3";
 
   static getSettingsTemplates() {
     const raw = localStorage.getItem(DataService.SETTINGS_TEMPLATES_KEY);
@@ -518,30 +512,30 @@ class DataService {
 const INITIAL_SETTINGS_TEMPLATES = {
   opd: {
     single: [
-      { id: "tmpl-opd-01", code: "CERT01", title: "template 1", sub: "ใบรับรองแพทย์ตรวจสุขภาพทั่วไป" },
-      { id: "tmpl-opd-02", code: "CERT02", title: "template 2", sub: "ใบรับรองแพทย์ตรวจสุขภาพ 5 โรค" },
-      { id: "tmpl-opd-03", code: "CERT03", title: "template 3", sub: "ใบรับรองแพทย์กรณีเจ็บป่วย/ลางาน" },
-      { id: "tmpl-opd-04", code: "CERT04", title: "template 4", sub: "ใบรับรองแพทย์ตรวจสุขภาพก่อนเข้างาน" },
-      { id: "tmpl-opd-05", code: "CERT05", title: "template 5", sub: "ใบรับรองแพทย์ใบขับขี่กรมการขนส่ง" }
+      { id: "tmpl-opd-01", code: "CERT01", title: "CERT01", sub: "ใบรับรองแพทย์" },
+      { id: "tmpl-opd-02", code: "CERT01", title: "CERT01", sub: "ใบรับรองแพทย์" },
+      { id: "tmpl-opd-03", code: "CERT01", title: "CERT01", sub: "ใบรับรองแพทย์" },
+      { id: "tmpl-opd-04", code: "CERT04", title: "CERT04", sub: "ใบรับรองแพทย์ตรวจสุขภาพก่อนเข้างาน" },
+      { id: "tmpl-opd-05", code: "CERT05", title: "CERT05", sub: "ใบรับรองแพทย์ใบขับขี่กรมการขนส่ง" }
     ],
     set: [
-      { id: "set-opd-01", code: "CERT01", title: "CERT01 - ใบรับรองแพทย์", sub: "template 1, template 2", templates: ["template 1", "template 2"] },
-      { id: "set-opd-02", code: "CERT01", title: "CERT01 - ใบรับรองแพทย์", sub: "template 1, template 3", templates: ["template 1", "template 3"] },
-      { id: "set-opd-03", code: "CERT01", title: "CERT01 - ใบรับรองแพทย์", sub: "template 2, template 4", templates: ["template 2", "template 4"] }
+      { id: "set-opd-01", code: "CERT01", title: "ชุดฟอร์ม 1", sub: "5 รายการ", templates: ["template 1", "template 2", "template 3", "template 4", "template 5"] },
+      { id: "set-opd-02", code: "CERT01", title: "ชุดฟอร์ม 1", sub: "5 รายการ", templates: ["template 1", "template 2", "template 3", "template 4", "template 5"] },
+      { id: "set-opd-03", code: "CERT01", title: "ชุดฟอร์ม 1", sub: "5 รายการ", templates: ["template 1", "template 2", "template 3", "template 4", "template 5"] }
     ]
   },
   ipd: {
     single: [
-      { id: "tmpl-ipd-01", code: "CERT01", title: "template 1", sub: "ใบรับรองแพทย์ผู้ป่วยใน (IPD)" },
-      { id: "tmpl-ipd-02", code: "CERT02", title: "template 2", sub: "ใบรับรองแพทย์สรุปการรักษาใน รพ." },
-      { id: "tmpl-ipd-03", code: "CERT03", title: "template 3", sub: "ใบรับรองแพทย์ประกันสินไหม" },
-      { id: "tmpl-ipd-04", code: "CERT04", title: "template 4", sub: "ใบรับรองแพทย์รับตัวรักษาในหอผู้ป่วย" },
-      { id: "tmpl-ipd-05", code: "CERT05", title: "template 5", sub: "ใบรับรองแพทย์ส่งต่อการรักษา (Referral)" }
+      { id: "tmpl-ipd-01", code: "CERT01", title: "CERT01", sub: "ใบรับรองแพทย์" },
+      { id: "tmpl-ipd-02", code: "CERT01", title: "CERT01", sub: "ใบรับรองแพทย์" },
+      { id: "tmpl-ipd-03", code: "CERT01", title: "CERT01", sub: "ใบรับรองแพทย์" },
+      { id: "tmpl-ipd-04", code: "CERT04", title: "CERT04", sub: "ใบรับรองแพทย์รับตัวรักษาในหอผู้ป่วย" },
+      { id: "tmpl-ipd-05", code: "CERT05", title: "CERT05", sub: "ใบรับรองแพทย์ส่งต่อการรักษา (Referral)" }
     ],
     set: [
-      { id: "set-ipd-01", code: "CERT01", title: "CERT01 - ใบรับรองแพทย์", sub: "template 1, template 2", templates: ["template 1", "template 2"] },
-      { id: "set-ipd-02", code: "CERT01", title: "CERT01 - ใบรับรองแพทย์", sub: "template 1, template 3", templates: ["template 1", "template 3"] },
-      { id: "set-ipd-03", code: "CERT01", title: "CERT01 - ใบรับรองแพทย์", sub: "template 2, template 4", templates: ["template 2", "template 4"] }
+      { id: "set-ipd-01", code: "CERT01", title: "ชุดฟอร์ม 1", sub: "5 รายการ", templates: ["template 1", "template 2", "template 3", "template 4", "template 5"] },
+      { id: "set-ipd-02", code: "CERT01", title: "ชุดฟอร์ม 1", sub: "5 รายการ", templates: ["template 1", "template 2", "template 3", "template 4", "template 5"] },
+      { id: "set-ipd-03", code: "CERT01", title: "ชุดฟอร์ม 1", sub: "5 รายการ", templates: ["template 1", "template 2", "template 3", "template 4", "template 5"] }
     ]
   }
 };
